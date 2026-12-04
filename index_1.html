@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prospection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Appli mobile d'abord : une colonne, gros boutons, barre d'onglets en bas. */
+:root {
+  --bg: #f2f5f7;
+  --card: #ffffff;
+  --ink: #0f2233;
+  --muted: #607080;
+  --line: #e2e8ec;
+  --brand: #0f6e5f;
+  --brand-2: #0b5247;
+  --brand-soft: #dff2ec;
+  --cta: var(--brand);          /* boutons d'action : couleur d'accent du projet */
+  --hot: #e2620f;
+  --hot-soft: #ffe8d6;
+  --cold: #2f6fdb;
+  --cold-soft: #e0ebfc;
+  --ok: #1a8f5a;
+  --warn: #c27a06;
+  --bad: #cf3f2c;
+  --bad-soft: #fde5e1;
+  --font: "Manrope", "Segoe UI", Roboto, Arial, sans-serif;
+  --r: 16px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cold); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* ── Connexion ── */
+#login { min-height: 100%; display: grid; place-items: center; padding: 24px 18px; background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 60%, color-mix(in srgb, var(--brand-2) 70%, #000) 100%); }
+.login-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.logo-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 20px; }
+.login-card p { color: var(--muted); margin: 8px 0 18px; }
+label.lbl { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+.field { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 13px 14px; background: #fff; font-size: 16px; }
+.field:focus { border-color: var(--brand); outline: none; }
+.pin { letter-spacing: .5em; text-align: center; font-size: 22px; font-weight: 800; }
+.btn { width: 100%; border: 0; border-radius: 14px; padding: 15px; font-weight: 800; font-size: 17px; background: var(--cta); color: #fff; margin-top: 18px; }
+.btn:disabled { opacity: .6; }
+.err { color: var(--bad); font-weight: 700; font-size: 14px; margin-top: 10px; min-height: 20px; }
+
+/* ── Structure ── */
+#app { min-height: 100%; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+header.top { position: sticky; top: 0; z-index: 5; background: var(--brand); color: #fff; padding: calc(12px + env(safe-area-inset-top)) 18px 12px; display: flex; align-items: center; gap: 12px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-weight: 800; }
+.top .who { flex: 1; min-width: 0; }
+.top .who b { display: block; font-size: 16px; }
+.top .who span { font-size: 13px; opacity: .85; }
+.icon-btn { border: 0; background: rgba(255,255,255,.16); color: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 14px 24px; }
+h2 { font-size: 19px; font-weight: 800; margin: 22px 2px 10px; display: flex; align-items: center; gap: 8px; }
+h2 .count { background: var(--ink); color: #fff; border-radius: 999px; font-size: 12px; padding: 2px 9px; }
+.card { background: var(--card); border-radius: var(--r); padding: 14px; border: 1px solid var(--line); }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+nav.tabs button { border: 0; background: none; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; }
+nav.tabs button .ic { font-size: 22px; line-height: 1; }
+nav.tabs button.on { color: var(--brand); }
+nav.tabs button.plus .ic { width: 52px; height: 52px; margin-top: -24px; border-radius: 50%; background: var(--cta); color: #fff; display: grid; place-items: center; font-size: 30px; box-shadow: 0 8px 18px color-mix(in srgb, var(--cta) 35%, transparent); }
+
+/* ── Ma journée ── */
+.hello { font-size: 22px; font-weight: 800; margin: 4px 2px 2px; }
+.sub { color: var(--muted); margin: 0 2px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 13px 14px; }
+.kpi.big { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 14px; }
+.kpi .k-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.kpi .k-val { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+.kpi .k-val small { font-size: 15px; color: var(--muted); font-weight: 700; }
+.kpi .k-per { font-size: 12px; color: var(--muted); }
+.bar { height: 9px; border-radius: 99px; background: #e8eef1; overflow: hidden; margin-top: 8px; }
+.bar > span { display: block; height: 100%; border-radius: 99px; background: var(--ok); }
+.bar.mid > span { background: var(--warn); } .bar.low > span { background: var(--bad); }
+.kpi.big .bar { grid-column: 1 / -1; height: 12px; }
+.ring { width: 64px; height: 64px; }
+
+.list { display: grid; gap: 10px; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.item.late { border-left: 5px solid var(--bad); }
+.item .t { font-weight: 800; font-size: 16px; }
+.item .m { font-size: 14px; color: var(--muted); grid-column: 1 / 2; }
+.item .when { font-size: 13px; font-weight: 700; color: var(--muted); }
+.item.late .when { color: var(--bad); }
+.item .acts { grid-row: 1 / span 3; grid-column: 2; display: flex; gap: 8px; }
+.round { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 19px; text-decoration: none; }
+.round.call { background: var(--brand-soft); color: var(--brand); }
+.round.go { background: var(--brand); color: #fff; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
+.tag.hot { background: var(--hot-soft); color: var(--hot); }
+.tag.cold { background: var(--cold-soft); color: var(--cold); }
+.tag.step { background: #eef2f4; color: var(--ink); padding: 2px 9px; margin: 0; border: 0; border-radius: 999px; }
+.empty { text-align: center; color: var(--muted); padding: 18px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--r); }
+.mini { font-size: 14px; display: flex; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.mini b { min-width: 48px; color: var(--muted); }
+
+/* ── Saisie ── */
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-top: 12px; }
+.step-title { display: flex; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 10px; }
+.step-title .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.grid { display: grid; grid-template-columns: 1fr 1fr; }
+.chip { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; font-weight: 700; font-size: 15px; text-align: left; min-height: 48px; }
+.chip.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-2); }
+.temp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.temp .chip { text-align: center; font-size: 17px; padding: 14px; }
+.temp .chip.on.hot { border-color: var(--hot); background: var(--hot-soft); color: var(--hot); }
+.temp .chip.on.cold { border-color: var(--cold); background: var(--cold-soft); color: var(--cold); }
+.picked { display: flex; align-items: center; gap: 12px; background: var(--brand-soft); border-radius: 12px; padding: 12px; }
+.picked .t { font-weight: 800; }
+.picked .m { font-size: 14px; color: var(--brand-2); }
+.picked button { margin-left: auto; border: 0; background: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13px; }
+.results { margin-top: 8px; display: grid; gap: 6px; }
+.res { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; text-align: left; }
+.res .t { font-weight: 800; }
+.res .m { font-size: 13px; color: var(--muted); }
+.link { border: 0; background: none; color: var(--brand); font-weight: 800; padding: 10px 2px 2px; }
+textarea.field { min-height: 96px; resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.quick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+.quick .chip { white-space: nowrap; min-height: 42px; padding: 8px 12px; font-size: 14px; }
+.save { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); margin-top: 16px; }
+.save .btn { box-shadow: 0 10px 22px color-mix(in srgb, var(--cta) 30%, transparent); }
+
+/* ── Clients ── */
+.filters { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
+.filters .chip { min-height: 38px; padding: 7px 12px; font-size: 14px; white-space: nowrap; }
+.sheet-bg { position: fixed; inset: 0; background: rgba(15,34,51,.45); z-index: 20; display: flex; align-items: flex-end; }
+.sheet { background: #fff; width: 100%; max-width: 640px; margin: 0 auto; border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 88%; overflow-y: auto; }
+.sheet h3 { margin: 4px 0 2px; font-size: 21px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; margin: 12px 0; }
+.facts dt { color: var(--muted); font-weight: 700; }
+.facts dd { margin: 0; }
+.histo { white-space: pre-line; font-size: 13.5px; background: var(--bg); border-radius: 12px; padding: 12px; max-height: 260px; overflow-y: auto; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.btns a, .btns button { text-align: center; text-decoration: none; border-radius: 14px; padding: 14px; font-weight: 800; border: 2px solid var(--brand); }
+.btns a { color: var(--brand); background: #fff; }
+.btns button { background: var(--cta); border-color: var(--cta); color: #fff; }
+
+/* ── Équipe ── */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #e3e9ed; border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: none; border-radius: 9px; padding: 10px 4px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.team { display: grid; gap: 10px; }
+.trow { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.trow b { font-weight: 800; }
+.trow .v { font-weight: 800; font-variant-numeric: tabular-nums; }
+.agent { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.agent-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.rank { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.agent-head .nm { flex: 1; font-weight: 800; font-size: 17px; }
+.score { font-weight: 800; font-size: 20px; }
+.score.good { color: var(--ok); } .score.mid { color: var(--warn); } .score.low { color: var(--bad); }
+.agent .trow { grid-template-columns: 112px 1fr 58px; margin-top: 6px; }
+.alerts { font-size: 13px; color: var(--bad); font-weight: 700; margin-top: 8px; }
+.funnel { display: grid; gap: 8px; }
+.f-row { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 14px; }
+.f-row .f-top { display: flex; justify-content: space-between; font-weight: 700; }
+.f-bar { height: 12px; border-radius: 99px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); }
+.split { display: flex; height: 16px; border-radius: 99px; overflow: hidden; margin: 8px 0; background: #e8eef1; }
+.split .h { background: var(--hot); } .split .c { background: var(--cold); }
+.legend { display: flex; gap: 14px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+.feed .cr { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.feed .cr:last-child { border-bottom: 0; }
+.feed .cr .h { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+.stat b { display: block; font-size: 22px; font-weight: 800; }
+.stat span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+/* ── Divers ── */
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; z-index: 30; max-width: 92%; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.toast.bad { background: var(--bad); }
+.loading { display: grid; place-items: center; padding: 40px; color: var(--muted); font-weight: 700; }
+.spin { width: 30px; height: 30px; border: 4px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; animation: r 0.8s linear infinite; margin-bottom: 10px; }
+@keyframes r { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+@media (min-width: 700px) { main { padding-top: 24px; } .kpis { grid-template-columns: repeat(4, 1fr); } .kpi.big { grid-column: span 2; } }
+
+/* ── Ordinateur : onglets en haut, mise en page sur plusieurs colonnes ── */
+@media (min-width: 960px) {
+  #app { padding-bottom: 0; }
+  main { max-width: 1180px; padding: 22px 28px 48px; }
+  nav.tabs { position: sticky; top: 62px; bottom: auto; justify-content: center; gap: 8px; padding: 8px 16px; border-top: 0; border-bottom: 1px solid var(--line); }
+  nav.tabs button { flex: 0 0 auto; flex-direction: row; gap: 8px; font-size: 15px; padding: 10px 20px; border-radius: 12px; }
+  nav.tabs button .ic { font-size: 18px; }
+  nav.tabs button.on { background: var(--brand-soft); }
+  nav.tabs button.plus { background: var(--cta); color: #fff; }
+  nav.tabs button.plus .ic { width: auto; height: auto; margin: 0; background: none; color: inherit; box-shadow: none; font-size: 20px; }
+  nav.tabs button.plus.on { background: var(--brand-2); color: #fff; }
+  .hello { font-size: 26px; }
+  .kpis { grid-template-columns: 1.6fr repeat(4, 1fr); }
+  .kpi.big { grid-column: auto; }
+  .cols2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  .save { position: static; max-width: 420px; margin: 18px 0 0 auto; }
+  #cList { grid-template-columns: 1fr 1fr; }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+  .agents-grid { grid-template-columns: repeat(3, 1fr); }
+  .seg { max-width: 460px; }
+  .sheet-bg { align-items: center; }
+  .sheet { border-radius: 22px; max-height: 84%; }
+  .toast { bottom: 32px; }
+  .item .acts .round { width: 40px; height: 40px; }
+}
+
+/* ── Import en masse ── */
+.dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.btn-sec { border: 2px solid var(--brand); background: #fff; color: var(--brand); border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 14px; margin-top: 6px; }
+.sheet.wide { max-width: 860px; }
+.cols-hint { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.cols-hint span { background: var(--brand-soft); color: var(--brand-2); font-weight: 800; font-size: 12.5px; border-radius: 8px; padding: 3px 8px; }
+.imp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.imp-stats .stat b { font-size: 20px; }
+.imp-stats .stat.warn b { color: var(--warn); } .imp-stats .stat.bad b { color: var(--bad); } .imp-stats .stat.ok b { color: var(--ok); }
+.ptable-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; }
+.ptable { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.ptable th { background: var(--ink); color: #fff; text-align: left; padding: 7px 9px; white-space: nowrap; }
+.ptable td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ptable tr.dup td { color: var(--warn); text-decoration: line-through; }
+.done-box { background: var(--brand-soft); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.done-box b { font-size: 18px; }
+
+/* ── Recherche, listes, aide ── */
+.aide { font-size: 13.5px; color: var(--muted); margin: 10px 2px 0; }
+.searching { color: var(--muted); font-size: 13px; padding: 6px 2px; }
+.sec-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 2px 6px; }
+.confier { background: var(--bg); border-radius: 12px; padding: 2px 12px 10px; margin-top: 6px; }
+.confier-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.confier-row .btn-sec { margin-top: 0; height: 48px; }
+.c-info { font-size: 13.5px; color: var(--muted); font-weight: 700; margin: 6px 2px 0; min-height: 18px; }
+.l-set { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0 12px; }
+.l-agents { display: grid; gap: 10px; margin-top: 6px; }
+.l-agent { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.l-agent.fini { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+.l-head { display: flex; align-items: center; gap: 10px; }
+.l-head .nm { flex: 1; font-weight: 800; font-size: 16px; }
+.l-head .tag { white-space: nowrap; }
+.tag.ok { background: #dcf3e6; color: var(--ok); }
+.tag.todo { background: var(--brand-soft); color: var(--brand-2); }
+.l-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.l-agent .m-acts { margin-top: 10px; }
+.m-acts button.prim { background: var(--brand); border-color: var(--brand); color: #fff; }
+.res-box { background: var(--brand-soft); border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 14.5px; }
+.res-box.warn { background: #fdf1da; }
+.agent .liste { font-size: 13px; font-weight: 700; margin-top: 8px; color: var(--brand-2); }
+.agent .liste.fini { color: var(--ok); }
+@media (min-width: 960px) { .l-agents { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── Équipe & objectifs ── */
+.head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg.two { grid-template-columns: 1fr 1fr; }
+.obj-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-top: 12px; }
+.obj-card.def { background: var(--brand-soft); border-color: transparent; }
+.obj-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.obj-head .nm { flex: 1; font-weight: 800; font-size: 16px; }
+.av { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.obj-card.def .av { background: var(--brand); }
+.obj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.obj-f span { display: block; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.obj-f small { color: var(--muted); font-weight: 700; }
+.obj-f input { text-align: center; font-weight: 800; font-size: 18px; padding: 10px; }
+.obj-sum { font-size: 13.5px; color: var(--muted); }
+.obj-sum b { color: var(--ink); }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 99px; background: #cfd8de; position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+.switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .15s; }
+.switch input:checked { background: var(--brand); }
+.switch input:checked::after { left: 21px; }
+.save-bar { position: sticky; bottom: 0; background: #fff; padding: 2px 0 4px; margin-top: 4px; }
+.save-bar .btn { margin-top: 12px; }
+.add-grid { display: grid; gap: 0 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.check { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 14px; cursor: pointer; background: #fff; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+.check:has(input:checked) { border-color: var(--brand); color: var(--brand-2); }
+.members { display: grid; gap: 10px; }
+.member { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; }
+.member.off { background: #f7f9fa; }
+.member.off .t, .member.off .av { opacity: .55; }
+.member .t { font-weight: 800; font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.member .t small { color: var(--muted); font-weight: 700; }
+.member .m { font-size: 13.5px; color: var(--muted); }
+.m-acts, .m-zone { grid-column: 1 / -1; }
+.m-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.m-acts button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13.5px; }
+.m-acts button.danger { color: var(--bad); }
+.m-acts button.arm { background: var(--bad); border-color: var(--bad); color: #fff; }
+.tag.dir { background: #efe7fb; color: #6b46c1; }
+.tag.sup { background: var(--cold-soft); color: var(--cold); }
+.tag.off { background: var(--bad-soft); color: var(--bad); }
+.edit-box { background: var(--bg); border-radius: 12px; padding: 4px 12px 12px; margin-top: 10px; }
+.edit-box .btns { margin-top: 10px; }
+.edit-box .add-grid { grid-template-columns: 1fr 1.6fr; }
+.pin-box { background: var(--brand-soft); border-radius: 14px; padding: 14px; margin-top: 12px; }
+.pin-box .code { font-size: 36px; letter-spacing: .3em; font-weight: 800; color: var(--brand-2); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.pin-box textarea { min-height: 104px; font-size: 14px; }
+.btns2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.btn-l { border: 2px solid var(--brand); background: #fff; color: var(--brand); border-radius: 12px; padding: 11px 8px; font-weight: 800; font-size: 14.5px; text-align: center; text-decoration: none; }
+.btn-l.wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+.warn-line { font-size: 13px; color: var(--warn); font-weight: 800; margin-top: 10px; }
+.roles-help { font-size: 13px; color: var(--muted); margin: 14px 2px 0; }
+@media (min-width: 960px) {
+  .obj-grid { grid-template-columns: repeat(5, 1fr); }
+  .add-grid { grid-template-columns: 1.2fr 1fr 1.5fr; }
+  .members { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ───────── Connexion ───────── -->
+<section id="login">
+  <div class="login-card">
+    <div class="logo"><span class="logo-mark" id="lgMark"></span><span id="lgApp">Prospection</span></div>
+    <p>Connecte-toi avec ton nom et ton code.</p>
+    <label class="lbl" for="lgNom">Ton nom</label>
+    <select id="lgNom" class="field"><option value="">Chargement…</option></select>
+    <label class="lbl" for="lgPin">Code PIN</label>
+    <input id="lgPin" class="field pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+    <button id="lgBtn" class="btn">Entrer</button>
+    <div id="lgErr" class="err" role="alert"></div>
+  </div>
+</section>
+
+<!-- ───────── Appli ───────── -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="avatar" id="avatar">?</div>
+    <div class="who"><b id="whoName">—</b><span id="whoDate"></span></div>
+    <button class="icon-btn" id="btnRefresh" aria-label="Actualiser">↻</button>
+    <button class="icon-btn" id="btnOut">Sortir</button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-v="jour" class="on"><span class="ic">🏠</span>Ma journée</button>
+    <button data-v="saisir" class="plus"><span class="ic">＋</span>Saisir</button>
+    <button data-v="clients"><span class="ic">👥</span>Clients</button>
+    <button data-v="equipe" id="tabEquipe" class="hidden"><span class="ic">📊</span>Équipe</button>
+  </nav>
+
+  <main>
+    <!-- Ma journée -->
+    <div id="v-jour">
+      <div class="hello" id="hello">Bonjour</div>
+      <p class="sub">Tes objectifs et tes relances du jour.</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="cols2">
+        <div><h2>À relancer <span class="count" id="nbRel">0</span></h2><div class="list" id="relances"></div>
+          <div id="blocListe"><h2>🆕 Ma liste à appeler <span class="count" id="nbListe">0</span></h2><div class="list" id="maListe"></div></div></div>
+        <div><div id="blocRdv" class="hidden"><h2>📅 Mes prochains RDV <span class="count" id="nbRdv">0</span></h2><div class="list" id="rdvs"></div></div>
+          <h2>Mes saisies du jour <span class="count" id="nbSai">0</span></h2><div class="card" id="saisies"></div></div>
+      </div>
+    </div>
+
+    <!-- Saisir -->
+    <div id="v-saisir" class="hidden">
+      <div class="hello">Nouveau contact</div>
+      <p class="sub">Un appel, un e-mail, un RDV : 30 secondes.</p>
+
+      <div class="form-grid">
+      <div class="col">
+      <div class="step">
+        <div class="step-title"><span class="n">1</span>Client</div>
+        <div id="pickBox">
+          <input id="q" class="field" type="search" placeholder="Nom de l'entreprise, contact ou téléphone" autocomplete="off">
+          <div class="results" id="qRes"></div>
+          <button class="link" id="btnNew">＋ Nouveau client</button>
+        </div>
+        <div id="picked" class="picked hidden"></div>
+        <div id="newBox" class="hidden">
+          <label class="lbl" for="nEnt">Entreprise *</label><input id="nEnt" class="field" autocomplete="off">
+          <label class="lbl" for="nCon">Contact</label><input id="nCon" class="field" autocomplete="off">
+          <div class="row2">
+            <div><label class="lbl" for="nTel">Téléphone</label><input id="nTel" class="field" type="tel" inputmode="tel"></div>
+            <div><label class="lbl" for="nMail">E-mail</label><input id="nMail" class="field" type="email"></div>
+          </div>
+          <button class="link" id="btnBack">← Chercher un client existant</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="n">2</span>Comment ?</div>
+        <div class="chips" id="canaux"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="n">3</span>Résultat</div>
+        <div class="chips grid" id="resultats"></div>
+      </div>
+
+      </div>
+      <div class="col">
+      <div class="step">
+        <div class="step-title"><span class="n">4</span>Potentiel du client</div>
+        <div class="temp" id="temps"></div>
+        <p class="aide">🔥 <b>Fort</b> : il a un vrai besoin et peut devenir client bientôt. 🧊 <b>Faible</b> : peu de besoin, pas pressé ou pas décideur.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="n">5</span>Compte rendu</div>
+        <textarea id="cr" class="field" placeholder="Ce qui s'est dit, en une ou deux phrases."></textarea>
+      </div>
+
+      <div class="step" id="nextBox">
+        <div class="step-title"><span class="n">6</span><span id="nextTitle">Prochaine action</span></div>
+        <div class="quick" id="quick"></div>
+        <div class="row2">
+          <div><label class="lbl" for="dNext">Date</label><input id="dNext" class="field" type="date"></div>
+          <div><label class="lbl" for="hNext">Heure</label><input id="hNext" class="field" type="time" step="900"></div>
+        </div>
+        <label class="lbl" for="aNext">Quoi ? <span style="color:var(--muted);font-weight:600">(facultatif)</span></label>
+        <input id="aNext" class="field" placeholder="Ex. rappeler pour confirmer le RDV" autocomplete="off">
+        <div id="pourBox" class="hidden">
+          <label class="lbl" for="pourQui">Qui va au RDV ?</label>
+          <select id="pourQui" class="field"></select>
+          <p class="aide">Si c'est un collègue, le client et le RDV passent dans sa liste, et il est prévenu par e-mail.</p>
+        </div>
+      </div>
+
+      </div>
+      </div>
+
+      <div class="save"><button id="btnSave" class="btn">Enregistrer</button></div>
+    </div>
+
+    <!-- Clients -->
+    <div id="v-clients" class="hidden">
+      <div class="hello">Clients</div>
+      <input id="cq" class="field" type="search" placeholder="Rechercher un client" style="margin-top:10px" autocomplete="off">
+      <div class="filters" id="cFilters"></div>
+      <div class="c-info" id="cInfo"></div>
+      <div class="list" id="cList" style="margin-top:8px"></div>
+      <div id="cAutres"></div>
+      <button class="link hidden" id="cPlus">Afficher plus ›</button>
+    </div>
+
+    <!-- Équipe -->
+    <div id="v-equipe" class="hidden">
+      <div class="dash-head">
+        <div><div class="hello">Tableau de bord</div><p class="sub" id="dLib">—</p></div>
+        <div class="head-btns"><button class="btn-sec" id="btnListes">📦 Listes</button><button class="btn-sec" id="btnReglages">👥 Équipe & objectifs</button><button class="btn-sec" id="btnImport">📥 Importer des clients</button></div>
+      </div>
+      <div class="seg" style="margin-top:12px" id="seg">
+        <button data-p="jour" class="on">Aujourd'hui</button><button data-p="semaine">Semaine</button><button data-p="mois">Mois</button>
+      </div>
+      <div id="dash"></div>
+    </div>
+  </main>
+
+</section>
+
+<div id="sheet" class="sheet-bg hidden" role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  // ───────── Accès au serveur ─────────
+  // Dans Apps Script : google.script.run. Sur la page GitHub Pages : appel direct du lien /exec (config.js),
+  // sans les cookies Google du navigateur, ce qui évite le blocage « Impossible d'ouvrir le fichier ».
+  var DANS_GOOGLE = !!(window.google && google.script && google.script.run);
+  var API_URL = String(window.API_URL || '').trim();
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (DANS_GOOGLE) return new Promise(function (ok, ko) {
+      var r = google.script.run.withSuccessHandler(ok).withFailureHandler(ko);
+      r[fn].apply(r, args);
+    });
+    if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(API_URL)) return Promise.reject(new Error('Page mal configurée : colle le lien /exec du serveur dans le fichier config.js.'));
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      credentials: 'omit', redirect: 'follow', cache: 'no-store' })
+      .catch(function () { throw new Error('Pas de connexion internet, ou serveur injoignable. Réessaie dans un instant.'); })
+      .then(function (r) { if (!r.ok) throw new Error('Serveur injoignable (erreur ' + r.status + '). Réessaie dans un instant.'); return r.json(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Erreur du serveur.'); return j.data; });
+  }
+  var NS = DANS_GOOGLE ? '' : ':' + API_URL.replace(/[^A-Za-z0-9]/g, '').slice(-16); // sessions séparées par projet
+  var store = {
+    get: function (k) { k += NS; try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set: function (k, v) { k += NS; try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del: function (k) { k += NS; try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  };
+  var mem = {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var S = { token: store.get('cp_token'), data: null, form: {}, periode: 'jour', filtre: 'mine' };
+
+  function toast(msg, bad) {
+    var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : '');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast hidden'; }, 3200);
+  }
+  function erreur(e) {
+    var m = (e && e.message) || String(e);
+    if (m.indexOf('SESSION') >= 0) { sortir(); $('lgErr').textContent = 'Ta session a expiré, reconnecte-toi.'; return; }
+    if (m.indexOf('ACCES') >= 0) { toast('Le tableau de bord est réservé à la direction.', true); return; }
+    toast(m.replace(/^Error:\s*/, ''), true);
+  }
+
+  // ───────── Connexion ─────────
+  api('listeEquipe').then(function (r) {
+    var noms = r.noms || r;
+    if (r.appli) { $('lgApp').textContent = r.appli; $('lgMark').textContent = r.appli.charAt(0).toUpperCase(); document.title = r.appli; }
+    couleurs(r.couleurs);
+    $('lgNom').innerHTML = '<option value="">Choisis ton nom</option>' + noms.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+    var dernier = store.get('cp_nom'); if (dernier) $('lgNom').value = dernier;
+  }).catch(erreur);
+
+  $('lgBtn').onclick = function () {
+    var nom = $('lgNom').value, pin = $('lgPin').value;
+    if (!nom || !pin) { $('lgErr').textContent = 'Choisis ton nom et tape ton code.'; return; }
+    $('lgBtn').disabled = true; $('lgErr').textContent = '';
+    api('connexion', nom, pin).then(function (s) {
+      S.token = s.token; store.set('cp_token', s.token); store.set('cp_nom', s.nom);
+      $('lgPin').value = ''; demarrer();
+    }).catch(function (e) { $('lgErr').textContent = ((e && e.message) || 'Erreur').replace(/^Error:\s*/, ''); })
+      .then(function () { $('lgBtn').disabled = false; });
+  };
+  $('lgPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgBtn').click(); });
+
+  function sortir() {
+    if (S.token) api('deconnexion', S.token).catch(function () {});
+    S.token = null; store.del('cp_token');
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  }
+  $('btnOut').onclick = sortir;
+
+  function demarrer() {
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('kpis').innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spin"></div>Chargement…</div>';
+    charger();
+  }
+  function charger() { return api('accueil', S.token).then(appliquer).catch(erreur); }
+  $('btnRefresh').onclick = function () { charger().then(function () { if (!$('v-equipe').classList.contains('hidden')) chargerTableau(); }); };
+
+  /** Couleurs du projet (bloc PROJET du serveur) : principale, accent pour les boutons d'action. */
+  function couleurs(c) {
+    if (!c || !/^#[0-9a-f]{6}$/i.test(c.principale || '')) return;
+    var st = document.documentElement.style;
+    st.setProperty('--brand', c.principale);
+    st.setProperty('--brand-2', 'color-mix(in srgb, ' + c.principale + ' 75%, #000)');
+    st.setProperty('--brand-soft', 'color-mix(in srgb, ' + c.principale + ' 13%, #fff)');
+    st.setProperty('--cta', /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : c.principale);
+    var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = c.principale;
+  }
+  function appliquer(d) {
+    S.data = d;
+    couleurs(d.couleurs);
+    $('whoName').textContent = d.nom; $('whoDate').textContent = d.date;
+    $('avatar').textContent = (d.nom || '?').trim().charAt(0).toUpperCase();
+    $('hello').textContent = 'Bonjour ' + d.nom.split(' ')[0] + ' 👋';
+    $('tabEquipe').classList.toggle('hidden', d.role === 'Agent');
+    $('btnReglages').textContent = d.role === 'Direction' ? '👥 Équipe & objectifs' : '🎯 Objectifs';
+    rendreJour(d); preparerSaisie(); remplirPourQui(); rendreClients();
+  }
+
+  // ───────── Onglets ─────────
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    aller(b.getAttribute('data-v'));
+  });
+  function aller(v) {
+    ['jour', 'saisir', 'clients', 'equipe'].forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    window.scrollTo(0, 0);
+    if (v === 'equipe') chargerTableau();
+    if (v === 'clients') rendreClients();
+  }
+  window.afficher = aller;
+
+  // ───────── Ma journée ─────────
+  function niveau(f, c) { if (!c) return ''; var p = f / c; return p >= 1 ? '' : p >= 0.5 ? 'mid' : 'low'; }
+  function largeur(f, c) { return c ? Math.min(100, Math.round(f / c * 100)) : 0; }
+  function rendreJour(d) {
+    $('kpis').innerHTML = d.cartes.map(function (k, i) {
+      var cible = k.cible ? '<small> / ' + k.cible + '</small>' : '';
+      return '<div class="kpi' + (i === 0 ? ' big' : '') + '"><div><div class="k-label">' + esc(k.label) + '</div>' +
+        '<div class="k-val">' + k.fait + cible + '</div><div class="k-per">' + esc(k.periode) + '</div></div>' +
+        (i === 0 ? '<div class="k-val" style="color:var(--' + (k.cible && k.fait >= k.cible ? 'ok' : 'brand') + ')">' + (k.cible ? Math.round(k.fait / k.cible * 100) + ' %' : '') + '</div>' : '') +
+        '<div class="bar ' + niveau(k.fait, k.cible) + '"><span style="width:' + largeur(k.fait, k.cible) + '%"></span></div></div>';
+    }).join('');
+    $('nbRel').textContent = d.relances.length;
+    $('relances').innerHTML = d.relances.length ? d.relances.map(ligneClient).join('') : '<div class="empty">Aucune relance en attente. Bravo 🎉</div>';
+    var nouveaux = d.clients.filter(function (c) { return c.nouveau; });
+    $('blocListe').classList.toggle('hidden', d.role !== 'Agent' && !nouveaux.length);
+    $('nbListe').textContent = d.aAppeler;
+    $('maListe').innerHTML = nouveaux.length ? nouveaux.slice(0, 5).map(ligneClient).join('') +
+      (nouveaux.length > 5 ? '<button class="link" id="voirListe">Voir toute ma liste (' + nouveaux.length + ') ›</button>' : '')
+      : '<div class="empty">✅ Tu as appelé tous les clients de ta liste. La direction va t\'en donner une nouvelle.</div>';
+    if ($('voirListe')) $('voirListe').onclick = function () { S.filtre = 'nouveaux'; aller('clients'); };
+    var rv = d.rdvAVenir || [];
+    $('blocRdv').classList.toggle('hidden', !rv.length);
+    $('nbRdv').textContent = rv.length;
+    $('rdvs').innerHTML = rv.map(ligneClient).join('');
+    $('nbSai').textContent = d.saisies.length;
+    $('saisies').innerHTML = d.saisies.length ? d.saisies.map(function (s) {
+      return '<div class="mini"><b>' + esc(s.h) + '</b><span>' + esc(s.entreprise) + ' · ' + esc(s.canal) + ' · ' + esc(s.resultat) + '</span></div>';
+    }).join('') : '<div style="color:var(--muted)">Rien pour l\'instant. Touche ＋ pour saisir ton premier contact.</div>';
+  }
+  function tagTemp(t) {
+    var T = (S.data && S.data.listes.temperatures) || [];
+    return !t ? '' : t === T[0] ? '<span class="tag hot">' + esc(t) + '</span>' : t === T[1] ? '<span class="tag cold">' + esc(t) + '</span>' : '';
+  }
+  function ligneClient(c) {
+    var tel = String(c.tel || '').replace(/[^\d+]/g, '');
+    return '<div class="item' + (c.retard ? ' late' : '') + '">' +
+      '<div class="t">' + esc(c.entreprise) + ' ' + tagTemp(c.temp) + '</div>' +
+      '<div class="m">' + esc(c.contact || '') + (c.action ? ' · ' + esc(c.action) : '') + '</div>' +
+      '<div class="when">' + (c.quand ? (c.retard ? '⏰ ' : '🕒 ') + esc(c.quand) : '<span class="tag step">' + esc(c.etape) + '</span>') + '</div>' +
+      '<div class="acts">' + (tel ? '<a class="round call" href="tel:' + esc(tel) + '" aria-label="Appeler">📞</a>' : '') +
+      '<button class="round go" data-saisir="' + esc(c.id) + '" aria-label="Saisir un contact">✎</button></div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-saisir]');
+    if (b) { e.stopPropagation(); fermerFiche(); ouvrirSaisie(b.getAttribute('data-saisir')); return; }
+    var f = e.target.closest('[data-fiche]');
+    if (f && !e.target.closest('a')) ouvrirFiche(f.getAttribute('data-fiche'));
+  });
+
+  // ───────── Saisie ─────────
+  function preparerSaisie() {
+    var L = S.data.listes;
+    if (!$('canaux').children.length) {
+      $('canaux').innerHTML = L.canaux.map(function (c) { return '<button class="chip" data-canal="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+      $('resultats').innerHTML = L.resultats.map(function (r) { return '<button class="chip" data-res="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
+      $('temps').innerHTML = L.temperatures.map(function (t, i) { return '<button class="chip ' + (i ? 'cold' : 'hot') + '" data-temp="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+      $('quick').innerHTML = raccourcis().map(function (q) { return '<button class="chip" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('');
+      reinitialiser();
+    }
+  }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function raccourcis() {
+    var a = new Date(), out = [['Aujourd\'hui', iso(a)]];
+    var d1 = new Date(a); d1.setDate(a.getDate() + 1); out.push(['Demain', iso(d1)]);
+    var d2 = new Date(a); d2.setDate(a.getDate() + 2); out.push(['Après-demain', iso(d2)]);
+    var l = new Date(a); l.setDate(a.getDate() + ((8 - a.getDay()) % 7 || 7)); out.push(['Lundi', iso(l)]);
+    var s = new Date(a); s.setDate(a.getDate() + 7); out.push(['Dans 1 semaine', iso(s)]);
+    return out;
+  }
+  function remplirPourQui() {
+    var v = $('pourQui').value;
+    $('pourQui').innerHTML = '<option value="">Moi (' + esc(S.data.nom) + ')</option>' +
+      (S.data.collegues || []).filter(function (n) { return n !== S.data.nom; }).map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+    $('pourQui').value = v || '';
+  }
+  function reinitialiser() {
+    S.form = { clientId: null, nouveau: false, canal: '📞 Appel', resultat: null, temperature: null };
+    if ($('pourQui').options.length) $('pourQui').value = '';
+    $('q').value = ''; $('qRes').innerHTML = ''; $('cr').value = ''; $('dNext').value = ''; $('hNext').value = ''; $('aNext').value = '';
+    ['nEnt', 'nCon', 'nTel', 'nMail'].forEach(function (i) { $(i).value = ''; });
+    $('pickBox').classList.remove('hidden'); $('picked').classList.add('hidden'); $('newBox').classList.add('hidden');
+    majChips();
+  }
+  function majChips() {
+    var f = S.form, L = S.data.listes;
+    Array.prototype.forEach.call($('canaux').children, function (b) { b.classList.toggle('on', b.getAttribute('data-canal') === f.canal); });
+    Array.prototype.forEach.call($('resultats').children, function (b) { b.classList.toggle('on', b.getAttribute('data-res') === f.resultat); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-temp]'), function (b) { b.classList.toggle('on', b.getAttribute('data-temp') === f.temperature); });
+    Array.prototype.forEach.call($('quick').children, function (b) { b.classList.toggle('on', b.getAttribute('data-d') === $('dNext').value); });
+    var fermant = L.fermants.indexOf(f.resultat) >= 0;
+    $('nextBox').classList.toggle('hidden', fermant);
+    $('nextTitle').textContent = f.resultat === L.rdv ? 'Date et heure du RDV' : 'Prochaine action';
+    $('pourBox').classList.toggle('hidden', f.resultat !== L.rdv || !(S.data.collegues || []).some(function (n) { return n !== S.data.nom; }));
+  }
+  $('canaux').onclick = function (e) { var b = e.target.closest('[data-canal]'); if (b) { S.form.canal = b.getAttribute('data-canal'); majChips(); } };
+  $('resultats').onclick = function (e) { var b = e.target.closest('[data-res]'); if (b) { S.form.resultat = b.getAttribute('data-res'); majChips(); } };
+  $('temps').onclick = function (e) { var b = e.target.closest('[data-temp]'); if (b) { S.form.temperature = b.getAttribute('data-temp'); majChips(); } };
+  $('quick').onclick = function (e) { var b = e.target.closest('[data-d]'); if (b) { $('dNext').value = b.getAttribute('data-d'); majChips(); } };
+  $('dNext').onchange = majChips;
+
+  function chercher(q, liste, max) {
+    q = q.trim().toLowerCase(); if (q.length < 2) return [];
+    var qd = q.replace(/\D/g, '');
+    return liste.filter(function (c) {
+      return (c.entreprise || '').toLowerCase().indexOf(q) >= 0 || (c.contact || '').toLowerCase().indexOf(q) >= 0 ||
+        (qd.length >= 3 && String(c.tel || '').replace(/\D/g, '').indexOf(qd) >= 0);
+    }).slice(0, max || 8);
+  }
+  // Recherche : d'abord dans mon portefeuille (instantané), puis dans toute la base (serveur)
+  S.cache = {};
+  function memoriser(l) { l.forEach(function (c) { S.cache[c.id] = c; }); }
+  function trouver(id) { return S.data.clients.filter(function (x) { return x.id === id; })[0] || S.cache[id]; }
+  function resultatsSaisie(l, q, enCours) {
+    var h = l.map(function (c) {
+      return '<button class="res" data-pick="' + esc(c.id) + '"><div class="t">' + esc(c.entreprise) + ' ' + tagTemp(c.temp) + '</div>' +
+        '<div class="m">' + esc([c.contact, c.tel, c.etape, c.agent || '📦 Réserve'].filter(Boolean).join(' · ')) + '</div></button>';
+    }).join('');
+    if (enCours) h += '<div class="searching">Recherche dans toute la base…</div>';
+    else if (!l.length && q.trim().length >= 2) h = '<div class="searching">Aucun client trouvé. Crée-le avec « Nouveau client ».</div>';
+    $('qRes').innerHTML = h;
+  }
+  $('q').oninput = function () {
+    var q = $('q').value, local = chercher(q, S.data.clients, 8);
+    clearTimeout(S.tq);
+    resultatsSaisie(local, q, q.trim().length >= 3);
+    if (q.trim().length < 3) return; // toute la base : à partir de 3 caractères
+    S.tq = setTimeout(function () {
+      api('chercherClients', S.token, q, 'all', 12).then(function (r) {
+        if ($('q').value !== q) return;
+        memoriser(r.clients);
+        var vus = {}; local.forEach(function (c) { vus[c.id] = 1; });
+        resultatsSaisie(local.concat(r.clients.filter(function (c) { return !vus[c.id]; })).slice(0, 12), q, false);
+      }).catch(function () { resultatsSaisie(local, q, false); });
+    }, 500);
+  };
+  $('qRes').onclick = function (e) { var b = e.target.closest('[data-pick]'); if (b) choisir(b.getAttribute('data-pick')); };
+  function choisir(id) {
+    var c = trouver(id); if (!c) return;
+    S.form.clientId = id; S.form.nouveau = false;
+    if (c.temp && !S.form.temperature) S.form.temperature = c.temp;
+    $('picked').innerHTML = '<div><div class="t">' + esc(c.entreprise) + '</div><div class="m">' + esc([c.contact, c.tel, c.etape].filter(Boolean).join(' · ')) + '</div></div><button id="btnChange">Changer</button>';
+    $('picked').classList.remove('hidden'); $('pickBox').classList.add('hidden'); $('newBox').classList.add('hidden');
+    $('btnChange').onclick = function () { S.form.clientId = null; $('picked').classList.add('hidden'); $('pickBox').classList.remove('hidden'); $('q').focus(); };
+    majChips();
+  }
+  $('btnNew').onclick = function () { S.form.nouveau = true; S.form.clientId = null; $('pickBox').classList.add('hidden'); $('newBox').classList.remove('hidden'); $('nEnt').value = $('q').value; $('nEnt').focus(); };
+  $('btnBack').onclick = function () { S.form.nouveau = false; $('newBox').classList.add('hidden'); $('pickBox').classList.remove('hidden'); };
+
+  function ouvrirSaisie(id) {
+    aller('saisir'); reinitialiser(); if (id) choisir(id);
+  }
+
+  $('btnSave').onclick = function () {
+    var f = S.form, L = S.data.listes;
+    if (!f.clientId && !(f.nouveau && $('nEnt').value.trim())) return toast('Choisis un client ou crée-en un nouveau.', true);
+    if (!f.resultat) return toast('Choisis le résultat.', true);
+    if (!f.temperature) return toast('Indique le potentiel du client : fort ou faible.', true);
+    if ($('cr').value.trim().length < 5) return toast('Écris un petit compte rendu.', true);
+    var fermant = L.fermants.indexOf(f.resultat) >= 0;
+    if (!fermant && !$('dNext').value) return toast(f.resultat === L.rdv ? 'Choisis la date du RDV.' : 'Choisis la date de la prochaine action.', true);
+    if (f.resultat === L.rdv && !$('hNext').value) return toast('Indique l\'heure du RDV.', true);
+    var p = {
+      clientId: f.clientId, canal: f.canal, resultat: f.resultat, temperature: f.temperature, compteRendu: $('cr').value.trim(),
+      date: fermant ? '' : $('dNext').value, heure: fermant ? '' : $('hNext').value, action: $('aNext').value.trim(),
+      pourQui: f.resultat === L.rdv ? $('pourQui').value : '',
+      nouveau: f.nouveau ? { entreprise: $('nEnt').value.trim(), contact: $('nCon').value.trim(), tel: $('nTel').value.trim(), email: $('nMail').value.trim() } : null
+    };
+    var b = $('btnSave'); b.disabled = true; b.textContent = 'Enregistrement…';
+    api('enregistrer', S.token, p).then(function (d) {
+      appliquer(d); reinitialiser(); toast(d.message || 'Enregistré'); aller('jour');
+    }).catch(erreur).then(function () { b.disabled = false; b.textContent = 'Enregistrer'; });
+  };
+
+  // ───────── Clients ─────────
+  // Agent : son portefeuille (dans le téléphone) + recherche dans toute la base.
+  // Superviseur et direction : tout passe par le serveur (40 000 clients et plus).
+  S.cMax = 60;
+  function filtresRole() {
+    var T = S.data.listes.temperatures;
+    return S.data.role === 'Agent'
+      ? [['nouveaux', '🆕 À appeler'], ['mine', 'Mes clients'], ['hot', T[0]], ['cold', T[1]], ['late', '⏰ En retard']]
+      : [['all', 'Tous'], ['reserve', '📦 Réserve'], ['hot', T[0]], ['cold', T[1]], ['late', '⏰ En retard'], ['mine', 'Mes clients']];
+  }
+  $('cFilters').onclick = function (e) { var b = e.target.closest('[data-f]'); if (b) { S.filtre = b.getAttribute('data-f'); S.cMax = 60; rendreClients(); } };
+  $('cq').oninput = function () { S.cMax = 60; clearTimeout(S.tc); S.tc = setTimeout(rendreClients, S.data && S.data.role === 'Agent' ? 0 : 350); };
+  $('cPlus').onclick = function () { S.cMax = Math.min(S.cMax + 60, 300); rendreClients(); };
+  function carteClient(c) { return '<div data-fiche="' + esc(c.id) + '" style="cursor:pointer">' + ligneClient(c) + '</div>'; }
+  function rendreClients() {
+    if (!S.data) return;
+    var F = filtresRole();
+    if (!F.some(function (f) { return f[0] === S.filtre; })) S.filtre = F[0][0];
+    $('cFilters').innerHTML = F.map(function (f) { return '<button class="chip' + (f[0] === S.filtre ? ' on' : '') + '" data-f="' + f[0] + '">' + esc(f[1]) + '</button>'; }).join('');
+    if ($('v-clients').classList.contains('hidden')) return; // chargé à l'ouverture de l'onglet
+    var q = $('cq').value.trim(), f = S.filtre, id = ++S.cReq;
+    $('cAutres').innerHTML = '';
+    if (S.data.role === 'Agent') {
+      var liste = S.data.clients.filter(function (c) {
+        if (f === 'nouveaux') return c.nouveau;
+        if (f === 'hot') return c.temp === S.data.listes.temperatures[0];
+        if (f === 'cold') return c.temp === S.data.listes.temperatures[1];
+        if (f === 'late') return c.retard;
+        return true;
+      });
+      if (q.length >= 2) liste = chercher(q, liste, 300);
+      $('cInfo').textContent = liste.length + ' client' + (liste.length > 1 ? 's' : '');
+      $('cList').innerHTML = liste.length ? liste.slice(0, S.cMax).map(carteClient).join('') : '<div class="empty">' + (f === 'nouveaux' && !q ? '✅ Ta liste est terminée.' : 'Aucun client dans cette liste.') + '</div>';
+      $('cPlus').classList.toggle('hidden', liste.length <= S.cMax);
+      if (q.length >= 3) {
+        $('cAutres').innerHTML = '<div class="searching">Recherche dans toute la base…</div>';
+        clearTimeout(S.tcs);
+        S.tcs = setTimeout(function () {
+          api('chercherClients', S.token, q, 'all', 20).then(function (r) {
+            if (id !== S.cReq) return;
+            var vus = {}; liste.forEach(function (c) { vus[c.id] = 1; });
+            var autres = r.clients.filter(function (c) { return !vus[c.id]; });
+            memoriser(autres);
+            $('cAutres').innerHTML = autres.length ? '<div class="sec-title">Autres clients de la base</div><div class="list">' + autres.map(carteClient).join('') + '</div>' : '';
+          }).catch(function () { $('cAutres').innerHTML = ''; });
+        }, 500);
+      }
+      return;
+    }
+    $('cInfo').textContent = 'Recherche…';
+    api('chercherClients', S.token, q, f, S.cMax).then(function (r) {
+      if (id !== S.cReq) return;
+      memoriser(r.clients);
+      $('cInfo').textContent = r.total.toLocaleString('fr-FR') + ' client' + (r.total > 1 ? 's' : '') + (r.total > r.clients.length ? ' · ' + r.clients.length + ' affichés' : '');
+      $('cList').innerHTML = r.clients.length ? r.clients.map(carteClient).join('') : '<div class="empty">Aucun client dans cette liste.</div>';
+      $('cPlus').classList.toggle('hidden', r.total <= r.clients.length || S.cMax >= 300);
+    }).catch(function (e) { $('cInfo').textContent = ''; erreur(e); });
+  }
+  S.cReq = 0;
+
+  function ouvrirFiche(id) {
+    var bg = $('sheet');
+    bg.innerHTML = '<div class="sheet"><div class="loading"><div class="spin"></div>Chargement…</div></div>';
+    bg.classList.remove('hidden');
+    api('fiche', S.token, id).then(rendreFiche).catch(function (e) { fermerFiche(); erreur(e); });
+  }
+  function rendreFiche(c) {
+    var bg = $('sheet');
+    if (!trouver(c.id)) S.cache[c.id] = { id: c.id, entreprise: c.entreprise, contact: c.contact, tel: c.tel, etape: c.etape, temp: c.temp, agent: c.agent };
+    var tel = String(c.tel || '').replace(/[^\d+]/g, '');
+    var dl = [['Contact', c.contact + (c.fonction ? ' (' + c.fonction + ')' : '')], ['Téléphone', c.tel], ['E-mail', c.email], ['Ville', c.ville],
+      ['Agent', c.agent || '📦 Réserve'], ['Étape', c.etape], ['Prochaine action', c.action ? c.action + (c.quand ? ' — ' + c.quand : '') : ''],
+    ].concat(c.jalons || [['Compte créé', c.compte], ['1re transaction', c.transaction]]).filter(function (x) { return String(x[1] || '').trim(); });
+    var autres = (S.data.collegues || []).filter(function (n) { return n !== c.agent; });
+    var confier = S.data.role !== 'Agent' && autres.length ? '<div class="confier"><label class="lbl" for="fAgent">Confier ce client à</label><div class="confier-row">' +
+      '<select id="fAgent" class="field">' + autres.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' +
+      '<button class="btn-sec" id="fConfier">Confier</button></div><p class="aide">Son RDV à venir passe aussi dans l\'agenda du nouvel agent.</p></div>' : '';
+    bg.innerHTML = '<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px">' +
+      '<div><h3>' + esc(c.entreprise) + '</h3>' + tagTemp(c.temp) + ' <span class="tag step">' + esc(c.id) + '</span></div>' +
+      '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="closeSheet">Fermer</button></div>' +
+      '<dl class="facts">' + dl.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' + confier +
+      '<div class="k-label" style="margin:12px 0 6px">Historique</div><div class="histo">' + (esc(c.historique) || 'Aucun échange pour l\'instant.') + '</div>' +
+      '<div class="btns">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 Appeler</a>' : '<span></span>') +
+      '<button data-saisir="' + esc(c.id) + '">✎ Saisir un contact</button></div></div>';
+    $('closeSheet').onclick = fermerFiche;
+    if ($('fConfier')) $('fConfier').onclick = function () {
+      var b = this, nom = $('fAgent').value; b.disabled = true; b.textContent = '…';
+      api('confierClient', S.token, c.id, nom).then(function (c2) {
+        toast('✅ ' + c2.entreprise + ' est confié à ' + nom + '.'); rendreFiche(c2); charger();
+        if (!$('v-clients').classList.contains('hidden')) rendreClients();
+      }).catch(function (e) { b.disabled = false; b.textContent = 'Confier'; erreur(e); });
+    };
+  }
+  function fermerFiche() { $('sheet').classList.add('hidden'); $('sheet').innerHTML = ''; }
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) fermerFiche(); });
+
+  // ───────── Tableau de bord ─────────
+  $('seg').onclick = function (e) {
+    var b = e.target.closest('[data-p]'); if (!b) return;
+    S.periode = b.getAttribute('data-p');
+    Array.prototype.forEach.call($('seg').children, function (x) { x.classList.toggle('on', x === b); });
+    chargerTableau();
+  };
+  function chargerTableau() {
+    $('dash').innerHTML = '<div class="loading"><div class="spin"></div>Calcul en cours…</div>';
+    api('tableau', S.token, S.periode).then(rendreTableau).catch(function (e) { $('dash').innerHTML = ''; erreur(e); });
+  }
+  function rendreTableau(b) {
+    $('dLib').textContent = b.libelle;
+    var conv = b.equipe.filter(function (x) { return x.cle === 'conversions'; })[0] || { fait: 0 };
+    var h = '<div class="stats3"><div class="stat"><b>' + b.tauxJoignabilite + '%</b><span>Joignabilité</span></div>' +
+      '<div class="stat"><b>' + conv.fait + '</b><span>' + esc(conv.label || 'Conversions') + '</span></div>' +
+      '<div class="stat"><b>' + b.tauxConversion + '%</b><span>Taux de conversion</span></div></div>';
+
+    var hEquipe = '<h2>Équipe : réalisé / objectif</h2><div class="card team">' + b.equipe.map(function (x) {
+      return '<div class="trow"><b>' + esc(x.label) + '</b><div class="bar ' + niveau(x.fait, x.cible) + '" style="margin:0"><span style="width:' + largeur(x.fait, x.cible) + '%"></span></div>' +
+        '<span class="v">' + x.fait + (x.cible ? ' / ' + x.cible : '') + '</span></div>';
+    }).join('') + '</div>';
+
+    var hAgents = '<h2>Classement des agents</h2><p class="sub" style="margin:-4px 2px 10px">📦 Réserve : <b>' + (b.reserve || 0).toLocaleString('fr-FR') + '</b> client(s) non attribué(s)</p><div class="list agents-grid">' + (b.agents.length ? b.agents.map(function (a, i) {
+      var cls = a.score >= 100 ? 'good' : a.score >= 50 ? 'mid' : 'low';
+      return '<div class="agent"><div class="agent-head"><span class="rank">' + (i + 1) + '</span><span class="nm">' + esc(a.nom) + '</span><span class="score ' + cls + '">' + a.score + '%</span></div>' +
+        a.indicateurs.map(function (x) {
+          return '<div class="trow"><span>' + esc(x.label) + '</span><div class="bar ' + niveau(x.fait, x.cible) + '" style="margin:0"><span style="width:' + largeur(x.fait, x.cible) + '%"></span></div><span class="v">' + x.fait + (x.cible ? '/' + x.cible : '') + '</span></div>';
+        }).join('') + (a.retards ? '<div class="alerts">⏰ ' + a.retards + ' relance(s) en retard</div>' : '') +
+        '<div class="liste' + (a.aAppeler ? '' : ' fini') + '">' + (a.aAppeler ? '🆕 ' + a.aAppeler + ' client(s) à appeler dans sa liste' : '✅ Liste terminée : à recharger (📦 Listes)') + '</div></div>';
+    }).join('') : '<div class="empty">Aucun agent pour l\'instant : ajoute-les avec le bouton « 👥 Équipe & objectifs ».</div>') + '</div>';
+
+    var max = Math.max(1, b.entonnoir[0].n);
+    var hFunnel = '<h2>Entonnoir</h2><div class="card funnel">' + b.entonnoir.map(function (e) {
+      return '<div class="f-row"><div class="f-top"><span>' + esc(e.label) + '</span><span>' + e.n + '</span></div><div class="f-bar" style="width:' + Math.max(3, Math.round(e.n / max * 100)) + '%"></div></div>';
+    }).join('') + '<div style="font-size:13px;color:var(--muted);margin-top:4px">Dont conversions vérifiées par le back-office : <b>' + b.conversionsVerifiees + '</b></div></div>';
+
+    var t = b.temperatures, tot = Math.max(1, t.hot + t.cold);
+    var lib = b.libelles || { hot: '🔥 Fort potentiel', cold: '🧊 Faible potentiel' };
+    var hTemp = '<h2>Potentiel des clients en cours</h2><div class="card"><div class="split"><div class="h" style="width:' + Math.round(t.hot / tot * 100) + '%"></div><div class="c" style="width:' + Math.round(t.cold / tot * 100) + '%"></div></div>' +
+      '<div class="legend"><span style="color:var(--hot)">' + esc(lib.hot) + ' : ' + t.hot + '</span><span style="color:var(--cold)">' + esc(lib.cold) + ' : ' + t.cold + '</span>' + (t.autres ? '<span style="color:var(--muted)">Non classés : ' + t.autres + '</span>' : '') + '</div></div>';
+
+    var hHot = '';
+    if (b.hotSansConversion.length) {
+      hHot = '<h2>' + esc(lib.hot) + ' : à transformer</h2><div class="card feed">' + b.hotSansConversion.map(function (c) {
+        return '<div class="cr"><b>' + esc(c.entreprise) + '</b> · ' + esc(c.etape) + '<div class="h">' + esc(c.agent || '?') + (c.quand ? ' · ' + esc(c.action) + ' le ' + esc(c.quand) : ' · aucune action prévue') + '</div></div>';
+      }).join('') + '</div>';
+    }
+
+    var hFeed = '<h2>Comptes rendus <span class="count">' + b.comptesRendus.length + '</span></h2><div class="card feed">' + (b.comptesRendus.length ? b.comptesRendus.map(function (c) {
+      return '<div class="cr"><div class="h">' + esc(c.quand) + ' · ' + esc(c.agent) + ' · ' + esc(c.canal) + '</div><b>' + esc(c.entreprise) + '</b> · ' + esc(c.resultat) + ' ' + tagTemp(c.temp) + '<div>' + esc(c.cr) + '</div></div>';
+    }).join('') : '<div style="color:var(--muted)">Aucune saisie sur la période.</div>') + '</div>';
+    h += '<div class="dash-grid"><div>' + hEquipe + hFunnel + '</div><div>' + hTemp + hHot + '</div></div>' + hAgents + hFeed;
+    $('dash').innerHTML = h;
+  }
+
+  // ───────── Import en masse (superviseur et direction) ─────────
+  var COLS_IMPORT = ['Entreprise', 'Contact', 'Fonction', 'Téléphone', 'E-mail', 'Ville', 'Secteur', 'Agent'];
+  $('btnImport').onclick = ouvrirImport;
+  function analyserCollage(txt) {
+    var lignes = String(txt || '').replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
+    var sep = lignes.some(function (l) { return l.indexOf('\t') >= 0; }) ? '\t' : ';';
+    var rows = lignes.map(function (l) { return l.split(sep).map(function (x) { return x.trim(); }); });
+    if (rows.length && /^[A-Z]{1,6}-\d+$/i.test(rows[0][0] || '')) rows = rows.map(function (r) { return r.slice(1); }); // colonne ID copiée par erreur
+    if (rows.length && /entreprise/i.test(rows[0][0] || '')) rows.shift(); // ligne d'en-tête
+    return rows.map(function (r) { while (r.length < 8) r.push(''); return r.slice(0, 8); });
+  }
+  function ouvrirImport() {
+    var ag = (S.data && S.data.agents) || [];
+    var bg = $('sheet');
+    bg.innerHTML = '<div class="sheet wide"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<h3>📥 Importer des clients</h3><button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="impClose">Fermer</button></div>' +
+      '<p class="sub" style="margin:6px 0 0">Dans Excel ou Google Sheets, sélectionne tes lignes, copie (Ctrl+C) et colle-les ci-dessous (Ctrl+V). Les colonnes doivent être dans cet ordre :</p>' +
+      '<div class="cols-hint">' + COLS_IMPORT.map(function (c, i) { return '<span>' + (i + 1) + '. ' + c + '</span>'; }).join('') + '</div>' +
+      '<textarea id="impTxt" class="field" style="min-height:150px;font-size:14px" placeholder="Colle tes lignes ici"></textarea>' +
+      '<label class="lbl" for="impMode">Attribuer les clients à</label>' +
+      '<select id="impMode" class="field"><option value="aucun">📦 La réserve : à distribuer ensuite par listes (recommandé)</option>' +
+      '<option value="colonne">L\'agent indiqué dans la colonne Agent</option>' +
+      '<option value="repartir">Répartir à tour de rôle entre les agents' + (ag.length ? ' (' + ag.length + ')' : '') + '</option>' +
+      ag.map(function (a) { return '<option value="agent:' + esc(a) + '">Tous à ' + esc(a) + '</option>'; }).join('') + '</select>' +
+      '<div id="impApercu"></div>' +
+      '<button class="btn" id="impGo" disabled>Importer</button></div>';
+    bg.classList.remove('hidden');
+    $('impClose').onclick = fermerFiche;
+    $('impTxt').oninput = apercuImport;
+    $('impMode').onchange = function () { if (S.importRows && S.importRows.length) apercuImport(); };
+    $('impGo').onclick = lancerImport;
+  }
+  function cleTel(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
+  function cleEnt(e) { return String(e || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function apercuImport() {
+    var rows = analyserCollage($('impTxt').value);
+    S.importRows = rows;
+    clearTimeout(S.ti);
+    if (!rows.length) { $('impApercu').innerHTML = ''; $('impGo').disabled = true; $('impGo').textContent = 'Importer'; return; }
+    if (rows.length > 5000) {
+      $('impApercu').innerHTML = '<div class="alerts">' + rows.length.toLocaleString('fr-FR') + ' lignes : 5 000 maximum par import. Colle ton fichier en plusieurs fois.</div>';
+      $('impGo').disabled = true; $('impGo').textContent = 'Trop de lignes'; return;
+    }
+    $('impGo').disabled = true; $('impGo').textContent = 'Vérification des doublons…';
+    afficherApercu(rows, null);
+    S.ti = setTimeout(function () {
+      var envoi = rows;
+      api('analyserImport', S.token, rows).then(function (r) { if (S.importRows === envoi) afficherApercu(rows, r); }).catch(erreur);
+    }, 500);
+  }
+  function afficherApercu(rows, r) {
+    var mode = $('impMode').value, ag = S.data.agents || [], tour = 0;
+    var marques = r ? r.marques : rows.map(function (x) { return x[0] ? '?' : 'vide'; });
+    var agentDe = function (x) {
+      if (mode === 'colonne') return ag.indexOf(x[7]) >= 0 ? x[7] : (x[7] ? x[7] + ' ⚠️' : '📦 Réserve');
+      if (mode === 'repartir') return ag.length ? ag[tour++ % ag.length] : '📦 Réserve';
+      if (mode.indexOf('agent:') === 0) return mode.slice(6);
+      return '📦 Réserve';
+    };
+    var lignesTab = rows.slice(0, 8).map(function (x, i) {
+      var a = marques[i] === 'vide' || marques[i] === 'dup' ? '' : agentDe(x);
+      return '<tr class="' + (marques[i] === 'dup' ? 'dup' : '') + '"><td>' + esc(x[0] || '(vide)') + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[5]) + '</td><td>' + esc(a) + '</td></tr>';
+    }).join('');
+    var st = function (v) { return r ? v.toLocaleString('fr-FR') : '…'; };
+    $('impApercu').innerHTML = '<div class="imp-stats"><div class="stat ok"><b>' + st(r ? r.ok : 0) + '</b><span>à importer</span></div>' +
+      '<div class="stat warn"><b>' + st(r ? r.dup : 0) + '</b><span>déjà en base (ignorés)</span></div>' +
+      '<div class="stat bad"><b>' + st(r ? r.vide : 0) + '</b><span>sans entreprise (ignorés)</span></div></div>' +
+      '<div class="k-label">Aperçu' + (rows.length > 8 ? ' des 8 premières lignes sur ' + rows.length.toLocaleString('fr-FR') : '') + '</div>' +
+      '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Entreprise</th><th>Contact</th><th>Téléphone</th><th>Ville</th><th>Attribué à</th></tr></thead><tbody>' + lignesTab + '</tbody></table></div>' +
+      (mode === 'colonne' && rows.some(function (x) { return x[7] && ag.indexOf(x[7]) < 0; }) ? '<div class="alerts" style="color:var(--warn)">⚠️ Certains noms de la colonne Agent ne sont pas dans l\'équipe : ces clients iront dans la réserve.</div>' : '');
+    if (!r) return;
+    $('impGo').disabled = r.ok === 0;
+    $('impGo').textContent = r.ok ? 'Importer ' + r.ok.toLocaleString('fr-FR') + ' client' + (r.ok > 1 ? 's' : '') : 'Rien à importer';
+  }
+  function lancerImport() {
+    var b = $('impGo'); b.disabled = true; b.textContent = 'Import en cours…';
+    api('importerClients', S.token, S.importRows, $('impMode').value).then(function (r) {
+      $('impApercu').innerHTML = '<div class="done-box"><b>✅ ' + r.importes.toLocaleString('fr-FR') + ' client(s) importé(s)</b>' +
+        (r.importes ? '<div>Numéros ' + esc(r.premier) + ' à ' + esc(r.dernier) + ', étape « 🆕 À contacter »' + (r.reserve ? ', dans la réserve.' : '.') + '</div>' : '') +
+        (r.reserve && r.importes ? '<button class="btn-sec" id="impListes" style="margin-top:10px">📦 Distribuer des listes aux agents</button>' : '') +
+        (r.doublons.length ? '<div style="margin-top:6px">Déjà en base, ignorés : ' + esc(r.doublons.slice(0, 10).join(', ')) + (r.doublons.length > 10 ? '…' : '') + '</div>' : '') +
+        (r.ignorees.length ? '<div style="margin-top:6px">Lignes sans entreprise ignorées : ' + r.ignorees.length + '</div>' : '') + '</div>';
+      $('impTxt').value = ''; S.importRows = []; b.textContent = 'Terminé';
+      if ($('impListes')) $('impListes').onclick = ouvrirListes;
+      charger();
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Importer'; erreur(e); });
+  }
+
+  // ───────── Équipe & objectifs (superviseur : objectifs · direction : objectifs et équipe) ─────────
+  var ROLES_UI = ['Agent', 'Superviseur', 'Direction'];
+  var RAPPORTS = [['soir', '🌙 Soir'], ['samedi', '📅 Samedi'], ['mensuel', '🗓 1er du mois']];
+  $('btnReglages').onclick = function () { ouvrirReglages('equipe'); };
+
+  function ouvrirReglages(onglet) {
+    S.regOnglet = onglet;
+    var bg = $('sheet');
+    bg.innerHTML = '<div class="sheet wide" id="regSheet"><div class="loading"><div class="spin"></div>Chargement…</div></div>';
+    bg.classList.remove('hidden');
+    api('reglages', S.token).then(function (r) { S.reg = r; rendreReglages(); }).catch(function (e) { fermerFiche(); erreur(e); });
+  }
+  function rendreReglages() {
+    var r = S.reg, dir = !!r.equipe;
+    if (!dir) S.regOnglet = 'objectifs';
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<h3>' + (dir ? '👥 Équipe & objectifs' : '🎯 Objectifs des agents') + '</h3>' +
+      '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="regClose">Fermer</button></div>';
+    if (dir) h += '<div class="seg two" id="regSeg" style="margin-top:12px">' +
+      '<button data-o="equipe" class="' + (S.regOnglet === 'equipe' ? 'on' : '') + '">👥 Équipe</button>' +
+      '<button data-o="objectifs" class="' + (S.regOnglet === 'objectifs' ? 'on' : '') + '">🎯 Objectifs</button></div>';
+    $('regSheet').innerHTML = h + '<div id="regBody"></div>';
+    $('regClose').onclick = fermerFiche;
+    if (dir) $('regSeg').onclick = function (e) {
+      var b = e.target.closest('[data-o]'); if (!b) return;
+      S.regOnglet = b.getAttribute('data-o'); rendreReglages();
+    };
+    if (S.regOnglet === 'equipe') rendreEquipeReg(); else rendreObjectifs();
+  }
+
+  // — Objectifs —
+  function unite(b) { return b === 'jour' ? '/ jour' : b === 'semaine' ? '/ semaine' : '/ mois'; }
+  function champsObj(cle, valeurs) {
+    return '<div class="obj-grid">' + S.reg.metriques.map(function (m, i) {
+      var v = valeurs[i];
+      return '<label class="obj-f"><span>' + esc(m.label) + ' <small>' + unite(m.base) + '</small></span>' +
+        '<input class="field" type="number" min="0" step="1" inputmode="numeric" data-k="' + cle + '" data-i="' + i + '" value="' + (v === '' || v == null ? '' : esc(v)) + '"></label>';
+    }).join('') + '</div>';
+  }
+  function resumeObj() {
+    var r = S.reg;
+    return 'Objectifs par défaut : ' + r.metriques.map(function (m, i) { return '<b>' + esc(r.defaut[i] === '' ? '?' : r.defaut[i]) + '</b> ' + esc(/^[A-Z]{2}/.test(m.label) ? m.label : m.label.toLowerCase()) + ' ' + unite(m.base); }).join(' · ');
+  }
+  function rendreObjectifs() {
+    var r = S.reg, body = $('regBody');
+    var h = '<p class="sub" style="margin:12px 2px 0">Les objectifs <b>par défaut</b> valent pour tous les agents. Personnalise un agent seulement si besoin (nouvel arrivant, temps partiel…). Les objectifs du jour et de la semaine sont ramenés au nombre de jours ouvrés dans le tableau de bord.</p>' +
+      '<div class="obj-card def"><div class="obj-head"><span class="av">★</span><span class="nm">Par défaut — tous les agents</span></div>' + champsObj('def', r.defaut) + '</div>';
+    h += r.agents.length ? r.agents.map(function (a, j) {
+      return '<div class="obj-card"><div class="obj-head"><span class="av">' + esc(a.nom.charAt(0).toUpperCase()) + '</span><span class="nm">' + esc(a.nom) + '</span>' +
+        '<label class="switch"><input type="checkbox" data-perso="' + j + '"' + (a.perso ? ' checked' : '') + '>Personnalisés</label></div>' +
+        (a.perso ? champsObj(String(j), a.valeurs) : '<div class="obj-sum">' + resumeObj() + '</div>') + '</div>';
+    }).join('') : '<div class="empty" style="margin-top:12px">Aucun agent actif pour l\'instant.' + (r.equipe ? ' Ajoute-les dans l\'onglet 👥 Équipe.' : ' La direction peut les ajouter dans l\'appli.') + '</div>';
+    h += '<div class="save-bar"><button class="btn" id="objSave">Enregistrer les objectifs</button></div>';
+    body.innerHTML = h;
+    body.onclick = null;
+    body.oninput = function (e) {
+      var t = e.target; if (!t.hasAttribute('data-k')) return;
+      var k = t.getAttribute('data-k'), i = +t.getAttribute('data-i');
+      (k === 'def' ? r.defaut : r.agents[+k].valeurs)[i] = t.value === '' ? '' : Number(t.value);
+      if (k === 'def') Array.prototype.forEach.call(body.querySelectorAll('.obj-sum'), function (x) { x.innerHTML = resumeObj(); });
+    };
+    body.onchange = function (e) {
+      var t = e.target; if (!t.hasAttribute('data-perso')) return;
+      var a = r.agents[+t.getAttribute('data-perso')];
+      a.perso = t.checked;
+      if (a.perso) a.valeurs = a.valeurs.map(function (v, i) { return v === '' ? r.defaut[i] : v; }); // on part des valeurs par défaut
+      rendreObjectifs();
+    };
+    $('objSave').onclick = function () {
+      if (r.defaut.some(function (v) { return v === '' || isNaN(v) || v < 0; })) { toast('Remplis les 5 objectifs par défaut.', true); return; }
+      var b = $('objSave'); b.disabled = true; b.textContent = 'Enregistrement…';
+      api('enregistrerObjectifs', S.token, { defaut: r.defaut, agents: r.agents.map(function (a) { return { nom: a.nom, perso: a.perso, valeurs: a.valeurs }; }) })
+        .then(function (n) {
+          S.reg = n; rendreObjectifs(); toast('✅ Objectifs enregistrés');
+          charger(); if (!$('v-equipe').classList.contains('hidden')) chargerTableau();
+        })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Enregistrer les objectifs'; erreur(e); });
+    };
+  }
+
+  // — Équipe (direction) —
+  function checksRapports(v) {
+    return '<div class="checks">' + RAPPORTS.map(function (x) {
+      return '<label class="check"><input type="checkbox" data-r="' + x[0] + '"' + (v && v[x[0]] ? ' checked' : '') + '>' + x[1] + '</label>';
+    }).join('') + '</div>';
+  }
+  function lireRapports(zone) {
+    var o = {}; RAPPORTS.forEach(function (x) { o[x[0]] = !!zone.querySelector('[data-r="' + x[0] + '"]').checked; }); return o;
+  }
+  function selectRole(attrs, val, bloque) {
+    return '<select class="field" ' + attrs + (bloque ? ' disabled' : '') + '>' + ROLES_UI.map(function (x) { return '<option' + (x === val ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
+  }
+  function carteMembre(m, i) {
+    var cls = m.role === 'Direction' ? 'dir' : m.role === 'Superviseur' ? 'sup' : 'step';
+    var rap = RAPPORTS.filter(function (x) { return m[x[0]]; }).map(function (x) { return x[1]; }).join(' · ');
+    return '<div class="member' + (m.actif ? '' : ' off') + '" data-i="' + i + '">' +
+      '<span class="av">' + esc(m.nom.charAt(0).toUpperCase()) + '</span>' +
+      '<div><div class="t">' + esc(m.nom) + (m.moi ? ' <small>(toi)</small>' : '') + ' <span class="tag ' + cls + '">' + esc(m.role) + '</span>' + (m.actif ? '' : '<span class="tag off">Désactivé</span>') + '</div>' +
+      '<div class="m">' + (m.email ? esc(m.email) : 'Pas d\'e-mail') + (rap ? ' · Rapports : ' + rap : '') + '</div></div>' +
+      '<div class="m-acts">' + (m.actif
+        ? '<button data-act="modifier">✎ Modifier</button><button data-act="code">🔑 Nouveau code</button>' + (m.moi ? '' : '<button data-act="desactiver" class="danger">⏸ Désactiver</button>')
+        : '<button data-act="activer">▶ Réactiver</button>') + '</div>' +
+      '<div class="m-zone"></div></div>';
+  }
+  function boxPin(nom, pin, nouveau) {
+    var url = S.reg.url;
+    var msg = 'Bonjour ' + nom.split(' ')[0] + ', voici ton accès à l\'appli ' + ((S.data && S.data.appli) || $('lgApp').textContent) + '.' + (url ? '\nLien : ' + url : '') +
+      '\nChoisis ton nom, puis tape ton code : ' + pin + '\nGarde ce code pour toi, ne le partage avec personne.';
+    return '<div class="pin-box"><div>' + (nouveau ? '✅ <b>' + esc(nom) + '</b> fait maintenant partie de l\'équipe. Son code :' : '🔑 Nouveau code de <b>' + esc(nom) + '</b> (l\'ancien ne marche plus) :') + '</div>' +
+      '<div class="code">' + esc(pin) + '</div>' +
+      '<textarea class="field" readonly aria-label="Message à envoyer">' + esc(msg) + '</textarea>' +
+      '<div class="btns2"><button class="btn-l" data-copier>📋 Copier le message</button>' +
+      '<a class="btn-l wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">💬 Envoyer sur WhatsApp</a></div>' +
+      '<div class="warn-line">🔒 Envoie-le en message privé à la personne, jamais dans un groupe.</div>' +
+      (url ? '' : '<div class="warn-line">⚠️ Le lien de l\'appli n\'est pas dans le message : colle-le une fois dans l\'onglet Paramètres du Google Sheet (ligne « Lien de l\'appli »).</div>') + '</div>';
+  }
+  function rendreEquipeReg() {
+    var r = S.reg, body = $('regBody');
+    var actifs = r.equipe.filter(function (m) { return m.actif; }).length;
+    var h = '<div class="obj-card def" id="addBox"><div class="obj-head"><span class="av">＋</span><span class="nm">Ajouter une personne</span></div>' +
+      '<div class="add-grid"><div><label class="lbl" for="mNom" style="margin-top:0">Nom affiché dans l\'appli</label><input id="mNom" class="field" placeholder="Ex. Linda Mbarga" autocomplete="off"></div>' +
+      '<div><label class="lbl" for="mRole" style="margin-top:0">Rôle</label>' + selectRole('id="mRole"', 'Agent') + '</div>' +
+      '<div><label class="lbl" for="mMail" style="margin-top:0">E-mail (pour les rapports)</label><input id="mMail" class="field" type="email" placeholder="Facultatif pour un agent" autocomplete="off"></div></div>' +
+      '<label class="lbl">Rapports reçus par e-mail</label>' + checksRapports(null) +
+      '<button class="btn" id="mAdd">Ajouter et créer son code</button><div id="mRes"></div></div>' +
+      '<h2>L\'équipe <span class="count">' + actifs + ' actif' + (actifs > 1 ? 's' : '') + '</span></h2>' +
+      '<div class="members">' + r.equipe.map(carteMembre).join('') + '</div>' +
+      '<p class="roles-help"><b>Agent</b> : saisit ses appels, e-mails et RDV. <b>Superviseur</b> : voit le tableau de bord, importe les clients, fixe les objectifs. <b>Direction</b> : tout cela, plus la gestion de l\'équipe. Une personne désactivée ne peut plus se connecter, mais son historique est gardé.</p>';
+    body.innerHTML = h;
+    body.oninput = null; body.onchange = null;
+    $('mRole').onchange = function () {
+      var on = this.value !== 'Agent';
+      Array.prototype.forEach.call($('addBox').querySelectorAll('[data-r]'), function (c) { c.checked = on; });
+    };
+    $('mAdd').onclick = ajouterMembreUI;
+    body.onclick = actionMembre;
+  }
+  function ajouterMembreUI() {
+    var nom = $('mNom').value.trim(), email = $('mMail').value.trim(), rap = lireRapports($('addBox'));
+    if (nom.length < 2) { toast('Indique le nom de la personne.', true); $('mNom').focus(); return; }
+    if ((rap.soir || rap.samedi || rap.mensuel) && !email) { toast('Ajoute son e-mail pour qu\'elle reçoive les rapports.', true); $('mMail').focus(); return; }
+    var b = $('mAdd'); b.disabled = true; b.textContent = 'Ajout en cours…';
+    api('ajouterMembre', S.token, { nom: nom, role: $('mRole').value, email: email, soir: rap.soir, samedi: rap.samedi, mensuel: rap.mensuel })
+      .then(function (res) {
+        S.reg = res.reglages; rendreEquipeReg();
+        $('mRes').innerHTML = boxPin(res.nom, res.pin, true);
+        charger();
+      })
+      .catch(function (e) { b.disabled = false; b.textContent = 'Ajouter et créer son code'; erreur(e); });
+  }
+  function copier(btn) {
+    var ta = btn.closest('.pin-box').querySelector('textarea');
+    var ok = function () { btn.textContent = '✅ Copié'; setTimeout(function () { btn.textContent = '📋 Copier le message'; }, 2000); };
+    var secours = function () {
+      try { ta.focus(); ta.select(); if (document.execCommand('copy')) ok(); else toast('Sélectionne le texte et copie-le (Ctrl+C).'); }
+      catch (e) { toast('Sélectionne le texte et copie-le (Ctrl+C).'); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, secours); else secours(); }
+    catch (e) { secours(); }
+  }
+  function actionMembre(e) {
+    var cp = e.target.closest('[data-copier]'); if (cp) { copier(cp); return; }
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var carte = b.closest('.member'), m = S.reg.equipe[+carte.getAttribute('data-i')], act = b.getAttribute('data-act');
+    var zone = carte.querySelector('.m-zone');
+    if (act === 'modifier') {
+      zone.innerHTML = '<div class="edit-box"><div class="add-grid">' +
+        '<div><label class="lbl">Rôle</label>' + selectRole('data-f="role"', m.role, m.moi) + '</div>' +
+        '<div><label class="lbl">E-mail</label><input class="field" type="email" data-f="email" value="' + esc(m.email) + '" autocomplete="off"></div></div>' +
+        '<label class="lbl">Rapports reçus par e-mail</label>' + checksRapports(m) +
+        '<div class="btns"><a href="#" data-act="annuler">Annuler</a><button data-act="enregistrer">Enregistrer</button></div></div>';
+      return;
+    }
+    if (act === 'annuler') { e.preventDefault(); zone.innerHTML = ''; return; }
+    if ((act === 'code' || act === 'desactiver') && !b.classList.contains('arm')) { // 2e clic pour confirmer
+      var txt = b.textContent; b.classList.add('arm');
+      b.textContent = act === 'code' ? 'Confirmer (l\'ancien code sera coupé)' : 'Confirmer la désactivation';
+      setTimeout(function () { if (b.classList.contains('arm')) { b.classList.remove('arm'); b.textContent = txt; } }, 5000);
+      return;
+    }
+    var valeurs = null;
+    if (act === 'enregistrer') {
+      act = 'modifier';
+      valeurs = lireRapports(zone);
+      valeurs.role = zone.querySelector('[data-f="role"]').value;
+      valeurs.email = zone.querySelector('[data-f="email"]').value.trim();
+      if ((valeurs.soir || valeurs.samedi || valeurs.mensuel) && !valeurs.email) { toast('Ajoute son e-mail pour qu\'elle reçoive les rapports.', true); return; }
+    }
+    b.disabled = true;
+    api('gererMembre', S.token, m.nom, act, valeurs).then(function (res) {
+      S.reg = res.reglages; rendreEquipeReg();
+      var i = -1; S.reg.equipe.forEach(function (x, k) { if (x.nom === res.nom) i = k; });
+      var c = i >= 0 ? $('regBody').querySelector('.member[data-i="' + i + '"]') : null;
+      if (res.pin && c) { c.querySelector('.m-zone').innerHTML = boxPin(res.nom, res.pin, false); c.scrollIntoView({ block: 'nearest' }); }
+      else toast(act === 'desactiver' ? res.nom + ' ne peut plus se connecter.' + (res.rendus ? ' ' + res.rendus + ' client(s) jamais appelé(s) remis dans la réserve.' : '') : act === 'activer' ? res.nom + ' peut de nouveau se connecter avec son code.' : '✅ Modifications enregistrées');
+      charger();
+    }).catch(function (e) { b.disabled = false; erreur(e); });
+  }
+
+  // ───────── Listes : réserve et distribution (superviseur et direction) ─────────
+  $('btnListes').onclick = ouvrirListes;
+  function ouvrirListes() {
+    var bg = $('sheet');
+    bg.innerHTML = '<div class="sheet wide" id="lSheet"><div class="loading"><div class="spin"></div>Chargement…</div></div>';
+    bg.classList.remove('hidden');
+    api('listes', S.token).then(function (e) { S.lEtat = e; S.lVille = ''; S.lTaille = e.taille; rendreListes(null); }).catch(function (e) { fermerFiche(); erreur(e); });
+  }
+  function rendreListes(res) {
+    var e = S.lEtat, finis = e.agents.filter(function (a) { return !a.restant; });
+    var dispo = S.lVille ? ((e.villes.filter(function (v) { return v.ville === S.lVille; })[0] || { n: 0 }).n) : e.reserve;
+    var nf = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>📦 Listes de clients</h3>' +
+      '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="lClose">Fermer</button></div>' +
+      '<p class="sub" style="margin:6px 2px 0">Chaque agent travaille une liste. Il reçoit la suivante quand il a appelé <b>tous</b> les clients de sa liste (un essai suffit, même sans réponse).</p>' +
+      '<div class="stats3"><div class="stat"><b>' + nf(e.reserve) + '</b><span>en réserve</span></div>' +
+      '<div class="stat"><b style="color:var(--ok)">' + finis.length + '</b><span>liste(s) terminée(s)</span></div>' +
+      '<div class="stat"><b>' + (e.agents.length - finis.length) + '</b><span>liste(s) en cours</span></div></div>' +
+      '<div class="l-set"><div><label class="lbl" for="lTaille">Clients par liste</label><input id="lTaille" class="field" type="number" min="1" max="2000" inputmode="numeric" value="' + esc(S.lTaille) + '"></div>' +
+      '<div><label class="lbl" for="lVille">Prendre les clients de</label><select id="lVille" class="field"><option value="">Toutes les villes (' + nf(e.reserve) + ')</option>' +
+      e.villes.map(function (v) { return '<option value="' + esc(v.ville) + '"' + (v.ville === S.lVille ? ' selected' : '') + '>' + esc(v.ville) + ' (' + nf(v.n) + ')</option>'; }).join('') + '</select></div></div>' +
+      '<button class="btn" id="lTous"' + (finis.length && dispo ? '' : ' disabled') + '>' +
+      (!dispo ? 'La réserve est vide : importe de nouveaux clients' : finis.length ? 'Donner une nouvelle liste aux ' + finis.length + ' agent(s) qui ont fini' : 'Aucune liste terminée pour l\'instant') + '</button>';
+    if (res) h += '<div class="res-box' + (res.warn ? ' warn' : '') + '">' + res.html + '</div>';
+    h += '<h2>Agents</h2><div class="l-agents">' + (e.agents.length ? e.agents.map(function (a) {
+      var fini = !a.restant, base = a.derniere ? a.derniere.n : 0;
+      var pct = fini ? 100 : base ? Math.max(0, Math.round((base - a.restant) / base * 100)) : 0;
+      return '<div class="l-agent' + (fini ? ' fini' : '') + '"><div class="l-head"><span class="av">' + esc(a.nom.charAt(0).toUpperCase()) + '</span><span class="nm">' + esc(a.nom) + '</span>' +
+        (fini ? '<span class="tag ok">✅ Liste terminée</span>' : '<span class="tag todo">🆕 ' + nf(a.restant) + ' à appeler</span>') + '</div>' +
+        '<div class="bar' + (fini ? '' : ' mid') + '"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="l-meta">' + (a.derniere ? 'Dernière liste : ' + esc(a.derniere.date) + ' · ' + nf(a.derniere.n) + ' clients' : 'Pas encore de liste') + ' · En suivi : ' + nf(a.suivi) + '</div>' +
+        '<div class="m-acts"><button data-donner="' + esc(a.nom) + '" class="' + (fini ? 'prim' : '') + '"' + (dispo ? '' : ' disabled') + '>' + (fini ? 'Donner sa nouvelle liste' : 'Donner quand même') + '</button></div></div>';
+    }).join('') : '<div class="empty">Aucun agent actif. Ajoute-les avec « 👥 Équipe & objectifs ».</div>') + '</div>' +
+      '<p class="aide">Un agent désactivé rend automatiquement à la réserve les clients qu\'il n\'avait pas encore appelés.</p>';
+    $('lSheet').innerHTML = h;
+    $('lClose').onclick = fermerFiche;
+    $('lTaille').oninput = function () { S.lTaille = this.value; };
+    $('lVille').onchange = function () { S.lVille = this.value; rendreListes(null); };
+    $('lTous').onclick = function () { distribuerUI(finis.map(function (a) { return a.nom; }), false, this); };
+    $('lSheet').onclick = function (ev) {
+      var b = ev.target.closest('[data-donner]'); if (!b) return;
+      var a = e.agents.filter(function (x) { return x.nom === b.getAttribute('data-donner'); })[0];
+      if (a.restant && !b.classList.contains('arm')) {
+        b.classList.add('arm'); b.textContent = 'Il lui reste ' + a.restant + ' clients : confirmer ?';
+        setTimeout(function () { if (b.classList.contains('arm')) { b.classList.remove('arm'); b.textContent = 'Donner quand même'; } }, 5000);
+        return;
+      }
+      distribuerUI([a.nom], !!a.restant, b);
+    };
+  }
+  function distribuerUI(noms, forcer, btn) {
+    var taille = Math.round(Number($('lTaille').value));
+    if (!(taille >= 1 && taille <= 2000)) { toast('Indique un nombre de clients par liste entre 1 et 2 000.', true); return; }
+    btn.disabled = true; btn.textContent = 'Distribution en cours…';
+    api('distribuer', S.token, { agents: noms, taille: taille, ville: S.lVille, forcer: forcer }).then(function (r) {
+      S.lEtat = r.etat; S.lTaille = taille;
+      var court = r.donnes.some(function (x) { return x.n < taille; });
+      var html = r.donnes.length ? '✅ ' + r.donnes.map(function (x) { return '<b>' + esc(x.nom) + '</b> : ' + x.n + ' client' + (x.n > 1 ? 's' : ''); }).join(' · ') : 'Aucune liste donnée.';
+      if (r.sautes.length) html += '<br>Pas encore fini : ' + r.sautes.map(function (x) { return esc(x.nom) + ' (' + x.restant + ' à appeler)'; }).join(', ');
+      if (court) html += '<br>⚠️ La réserve ' + (S.lVille ? 'de ' + esc(S.lVille) + ' ' : '') + 'n\'avait plus assez de clients.';
+      rendreListes({ html: html, warn: court || !r.donnes.length });
+      charger(); if (!$('v-equipe').classList.contains('hidden')) chargerTableau();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Réessayer'; erreur(e); });
+  }
+
+  // ───────── Démarrage ─────────
+  if (S.token) demarrer();
+})();
+</script>
+</body>
+</html>
