@@ -237,6 +237,25 @@ textarea.field { min-height: 96px; resize: vertical; }
 .ptable td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ptable tr.dup td { color: var(--warn); text-decoration: line-through; }
 .done-box { background: var(--brand-soft); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.drop { display: grid; justify-items: center; gap: 4px; text-align: center; border: 2px dashed var(--line); border-radius: 16px; padding: 22px 16px; margin-top: 12px; cursor: pointer; background: var(--bg); transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--brand); background: var(--brand-soft); }
+.drop b { font-size: 17px; color: var(--brand-2); }
+.drop-ic { font-size: 30px; line-height: 1; }
+.drop-sub { color: var(--muted); font-size: 14px; }
+.imp-file { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; background: #fff; }
+.imp-file-h { display: flex; align-items: center; gap: 10px; }
+.imp-file-h b { display: block; overflow-wrap: anywhere; }
+.imp-file .m { color: var(--muted); font-size: 13.5px; }
+.map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 6px; }
+.map-f span { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
+.map-f select { padding: 9px 10px; font-size: 14px; min-height: 42px; }
+.map-f.manque select { border-color: var(--bad); }
+.note-imp { background: var(--brand-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: 14.5px; }
+.prog { margin: 14px 0 4px; }
+.prog-h { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; margin-bottom: 8px; }
+.prog .bar { height: 12px; }
+.prog .m { color: var(--muted); font-size: 13px; margin-top: 6px; }
+@media (min-width: 960px) { .map-grid { grid-template-columns: repeat(4, 1fr); } }
 .done-box b { font-size: 18px; }
 
 /* ── Recherche, listes, aide ── */
@@ -910,57 +929,196 @@ textarea.field { min-height: 96px; resize: vertical; }
     $('dash').innerHTML = h;
   }
 
-  // ───────── Import en masse (superviseur et direction) ─────────
+  // ───────── Import en masse (superviseur et direction) : fichier Excel ou CSV, colonnes reconnues toutes seules ─────────
   var COLS_IMPORT = ['Entreprise', 'Contact', 'Fonction', 'Téléphone', 'E-mail', 'Ville', 'Secteur', 'Agent'];
+  // Noms de colonnes reconnus (sans accents, en minuscules), dans l'ordre où on les cherche
+  var RECONNAISSANCE = [
+    [0, /entreprise|societe|raison sociale|structure|etablissement|commerce|boutique|organisation|company|enseigne|nom commercial|^client$|nom (du )?client/],
+    [3, /tel|phone|mobile|portable|gsm|numero|whatsapp/],
+    [4, /e-?mail|courriel|mail/],
+    [1, /contact|responsable|interlocuteur|gerant|dirigeant|prenom|nom complet|^nom$|^name$|personne/],
+    [2, /fonction|poste|titre|role/],
+    [5, /ville|localite|city|commune|quartier|region/],
+    [6, /secteur|activite|domaine|categorie|^type/],
+    [7, /agent|commercial|attribue|charge/]
+  ];
+  var XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  var IMP_PAQUET = 2000; // lignes envoyées au serveur par appel
   $('btnImport').onclick = ouvrirImport;
-  function analyserCollage(txt) {
-    var lignes = String(txt || '').replace(/\r/g, '').split('\n').filter(function (l) { return l.trim(); });
-    var sep = lignes.some(function (l) { return l.indexOf('\t') >= 0; }) ? '\t' : ';';
-    var rows = lignes.map(function (l) { return l.split(sep).map(function (x) { return x.trim(); }); });
-    if (rows.length && /^[A-Z]{1,6}-\d+$/i.test(rows[0][0] || '')) rows = rows.map(function (r) { return r.slice(1); }); // colonne ID copiée par erreur
-    if (rows.length && /entreprise/i.test(rows[0][0] || '')) rows.shift(); // ligne d'en-tête
-    return rows.map(function (r) { while (r.length < 8) r.push(''); return r.slice(0, 8); });
+
+  function sansAccents(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+  function enTexte(v) {
+    if (v == null) return '';
+    if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(v).replace('.', ',');
+    if (v instanceof Date) return v.toLocaleDateString('fr-FR');
+    return String(v).trim();
   }
+  function decoder(buf) {
+    var t;
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('windows-1252').decode(buf); } // CSV d'Excel en français
+    return t.replace(/^﻿/, '');
+  }
+  function lireCSV(txt) {
+    var premiere = (txt.split(/\r?\n/).filter(function (l) { return l.trim(); })[0]) || '';
+    var compte = function (c) { return premiere.split(c).length - 1; };
+    var sep = [';', '\t', ','].sort(function (x, y) { return compte(y) - compte(x); })[0];
+    var lignes = [], ligne = [], champ = '', guil = false;
+    for (var i = 0; i < txt.length; i++) {
+      var c = txt[i];
+      if (guil) {
+        if (c === '"') { if (txt[i + 1] === '"') { champ += '"'; i++; } else guil = false; } else champ += c;
+      } else if (c === '"') guil = true;
+      else if (c === sep) { ligne.push(champ); champ = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && txt[i + 1] === '\n') i++;
+        ligne.push(champ); lignes.push(ligne); ligne = []; champ = '';
+      } else champ += c;
+    }
+    if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+    return lignes;
+  }
+  function chargerXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise(function (ok, ko) {
+      var sc = document.createElement('script'), fini = false;
+      var echec = function () { if (!fini) { fini = true; ko(new Error('Impossible de charger le lecteur Excel. Vérifie ta connexion, ou enregistre ton fichier en CSV (Fichier › Enregistrer sous › CSV) et réessaie.')); } };
+      sc.src = XLSX_URL; sc.async = true;
+      sc.onload = function () { if (!fini) { fini = true; window.XLSX ? ok(window.XLSX) : echec(); } };
+      sc.onerror = echec; setTimeout(echec, 25000);
+      document.head.appendChild(sc);
+    });
+  }
+  function lireBuffer(f) {
+    return new Promise(function (ok, ko) {
+      var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { ko(new Error('Fichier illisible.')); };
+      r.readAsArrayBuffer(f);
+    });
+  }
+  /** → [{ nom, lignes: [[cellules]] }], une entrée par feuille */
+  function lireFichier(f) {
+    var n = f.name.toLowerCase();
+    if (/\.(csv|txt|tsv)$/.test(n)) return lireBuffer(f).then(function (buf) { return [{ nom: f.name, lignes: lireCSV(decoder(buf)) }]; });
+    if (!/\.(xlsx|xlsm|xls|ods)$/.test(n)) return Promise.reject(new Error('Choisis un fichier Excel (.xlsx, .xls), OpenDocument (.ods) ou CSV (.csv).'));
+    return Promise.all([chargerXLSX(), lireBuffer(f)]).then(function (r) {
+      var X = r[0], wb = X.read(r[1], { type: 'array', dense: true });
+      return wb.SheetNames.map(function (nom) {
+        return { nom: nom, lignes: X.utils.sheet_to_json(wb.Sheets[nom], { header: 1, raw: true, defval: '', blankrows: false }) };
+      });
+    });
+  }
+  /** Trouve la ligne de titres (10 premières lignes) et associe chaque champ à une colonne du fichier. */
+  function reconnaitre(lignes) {
+    var lgTitres = -1, titres = [];
+    for (var i = 0; i < Math.min(10, lignes.length) && lgTitres < 0; i++) {
+      var t = lignes[i].map(sansAccents), n = 0;
+      t.forEach(function (x) { if (x && RECONNAISSANCE.some(function (r) { return r[1].test(x); })) n++; });
+      if (n >= 2) { lgTitres = i; titres = lignes[i].map(enTexte); }
+    }
+    var map = [-1, -1, -1, -1, -1, -1, -1, -1];
+    if (lgTitres >= 0) {
+      var prises = {};
+      titres.forEach(function (x, j) { if (sansAccents(x) === 'id') prises[j] = 1; }); // colonne ID exportée de l'appli
+      RECONNAISSANCE.forEach(function (r) {
+        for (var j = 0; j < titres.length; j++) if (!prises[j] && r[1].test(sansAccents(titres[j]))) { map[r[0]] = j; prises[j] = 1; break; }
+      });
+    } else { // pas de titres : l'ordre de l'appli (une colonne ID en tête est sautée)
+      var dec = lignes.length && /^[A-Z]{1,6}-\d+$/i.test(enTexte(lignes[0][0])) ? 1 : 0;
+      map = map.map(function (x, k) { return k + dec; });
+      var larg = Math.max.apply(null, lignes.slice(0, 20).map(function (l) { return l.length; }).concat([0]));
+      titres = []; for (var c = 0; c < larg; c++) titres.push('Colonne ' + String.fromCharCode(65 + (c % 26)) + (c >= 26 ? Math.floor(c / 26) : ''));
+    }
+    return { lgTitres: lgTitres, titres: titres, map: map };
+  }
+  function lignesImport() {
+    var F = S.impFichier; if (!F) return [];
+    var src = F.feuilles[F.feuille].lignes.slice(F.lgTitres + 1);
+    return src.map(function (l) { return F.map.map(function (j) { return j >= 0 ? enTexte(l[j]) : ''; }); })
+      .filter(function (r) { return r.some(function (x) { return x; }); });
+  }
+
   function ouvrirImport() {
     var ag = (S.data && S.data.agents) || [];
     var bg = $('sheet');
+    S.impFichier = null; S.importRows = [];
     bg.innerHTML = '<div class="sheet wide"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
       '<h3>📥 Importer des clients</h3><button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="impClose">Fermer</button></div>' +
-      '<p class="sub" style="margin:6px 0 0">Dans Excel ou Google Sheets, sélectionne tes lignes, copie (Ctrl+C) et colle-les ci-dessous (Ctrl+V). Les colonnes doivent être dans cet ordre :</p>' +
-      '<div class="cols-hint">' + COLS_IMPORT.map(function (c, i) { return '<span>' + (i + 1) + '. ' + c + '</span>'; }).join('') + '</div>' +
-      '<textarea id="impTxt" class="field" style="min-height:150px;font-size:14px" placeholder="Colle tes lignes ici"></textarea>' +
+      '<label class="drop" id="impDrop"><input type="file" id="impFile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" hidden>' +
+      '<span class="drop-ic">📂</span><b>Choisis ton fichier Excel ou CSV</b><span class="drop-sub">ou glisse-le ici. Les colonnes sont reconnues toutes seules.</span></label>' +
+      '<div id="impFichier"></div>' +
       '<label class="lbl" for="impMode">Attribuer les clients à</label>' +
       '<select id="impMode" class="field"><option value="aucun">📦 La réserve : à distribuer ensuite par listes (recommandé)</option>' +
       '<option value="colonne">L\'agent indiqué dans la colonne Agent</option>' +
       '<option value="repartir">Répartir à tour de rôle entre les agents' + (ag.length ? ' (' + ag.length + ')' : '') + '</option>' +
       ag.map(function (a) { return '<option value="agent:' + esc(a) + '">Tous à ' + esc(a) + '</option>'; }).join('') + '</select>' +
       '<div id="impApercu"></div>' +
-      '<button class="btn" id="impGo" disabled>Importer</button></div>';
+      '<button class="btn" id="impGo" disabled>Importer</button>' +
+      '<button class="link" id="impColler" type="button">Ou coller des lignes copiées depuis Excel ›</button>' +
+      '<div id="impCollerBox" class="hidden"><p class="sub" style="margin:6px 0 0">Colonnes dans cet ordre :</p><div class="cols-hint">' +
+      COLS_IMPORT.map(function (c, i) { return '<span>' + (i + 1) + '. ' + c + '</span>'; }).join('') + '</div>' +
+      '<textarea id="impTxt" class="field" style="min-height:120px;font-size:14px" placeholder="Colle tes lignes ici"></textarea></div></div>';
     bg.classList.remove('hidden');
     $('impClose').onclick = fermerFiche;
-    $('impTxt').oninput = apercuImport;
+    $('impFile').onchange = function () { if (this.files && this.files[0]) chargerFichier(this.files[0]); };
+    var dz = $('impDrop');
+    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) chargerFichier(f); });
+    $('impColler').onclick = function () { $('impCollerBox').classList.toggle('hidden'); $('impTxt').focus(); };
+    $('impTxt').oninput = function () {
+      S.impFichier = { nomFichier: 'Lignes collées', feuilles: [{ nom: 'Collage', lignes: lireCSV(this.value.indexOf('\t') >= 0 ? this.value : this.value) }], feuille: 0 };
+      var r = reconnaitre(S.impFichier.feuilles[0].lignes); S.impFichier.lgTitres = r.lgTitres; S.impFichier.titres = r.titres; S.impFichier.map = r.map;
+      afficherFichier(); apercuImport();
+    };
     $('impMode').onchange = function () { if (S.importRows && S.importRows.length) apercuImport(); };
     $('impGo').onclick = lancerImport;
   }
-  function cleTel(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
-  function cleEnt(e) { return String(e || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function chargerFichier(f) {
+    if (f.size > 40 * 1024 * 1024) { toast('Fichier trop gros (40 Mo maximum).', true); return; }
+    $('impFichier').innerHTML = '<div class="loading" style="padding:18px"><div class="spin"></div>Lecture de « ' + esc(f.name) + ' »…</div>';
+    $('impApercu').innerHTML = ''; $('impGo').disabled = true;
+    lireFichier(f).then(function (feuilles) {
+      feuilles = feuilles.filter(function (x) { return x.lignes.some(function (l) { return l.some(function (c) { return enTexte(c); }); }); });
+      if (!feuilles.length) throw new Error('Ce fichier est vide.');
+      var plus = 0; feuilles.forEach(function (x, i) { if (x.lignes.length > feuilles[plus].lignes.length) plus = i; });
+      S.impFichier = { nomFichier: f.name, feuilles: feuilles, feuille: plus };
+      choisirFeuille(plus);
+    }).catch(function (e) { $('impFichier').innerHTML = ''; erreur(e); });
+  }
+  function choisirFeuille(i) {
+    var F = S.impFichier; F.feuille = i;
+    var r = reconnaitre(F.feuilles[i].lignes); F.lgTitres = r.lgTitres; F.titres = r.titres; F.map = r.map;
+    afficherFichier(); apercuImport();
+  }
+  function afficherFichier() {
+    var F = S.impFichier, n = lignesImport().length;
+    var opts = function (val) {
+      return '<option value="-1">— aucune —</option>' + F.titres.map(function (t, j) { return '<option value="' + j + '"' + (j === val ? ' selected' : '') + '>' + esc(t || ('Colonne ' + (j + 1))) + '</option>'; }).join('');
+    };
+    $('impFichier').innerHTML = '<div class="imp-file"><div class="imp-file-h"><span class="drop-ic" style="font-size:22px">📄</span><div style="flex:1;min-width:0"><b>' + esc(F.nomFichier) + '</b>' +
+      '<div class="m">' + n.toLocaleString('fr-FR') + ' ligne' + (n > 1 ? 's' : '') + (F.lgTitres >= 0 ? ' · titres trouvés ligne ' + (F.lgTitres + 1) : ' · pas de ligne de titres') + '</div></div>' +
+      (F.feuilles.length > 1 ? '<select id="impFeuille" class="field" style="width:auto">' + F.feuilles.map(function (x, i) { return '<option value="' + i + '"' + (i === F.feuille ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+      '<div class="k-label" style="margin-top:10px">Colonnes reconnues : corrige si besoin</div><div class="map-grid">' +
+      COLS_IMPORT.map(function (c, k) { return '<label class="map-f' + (F.map[k] < 0 && k === 0 ? ' manque' : '') + '"><span>' + c + (k === 0 ? ' *' : '') + '</span><select class="field" data-map="' + k + '">' + opts(F.map[k]) + '</select></label>'; }).join('') +
+      '</div>' + (F.map[0] < 0 ? '<div class="alerts">Choisis la colonne qui contient le nom de l\'entreprise : elle est obligatoire.</div>' : '') + '</div>';
+    if ($('impFeuille')) $('impFeuille').onchange = function () { choisirFeuille(+this.value); };
+    Array.prototype.forEach.call($('impFichier').querySelectorAll('[data-map]'), function (sel) {
+      sel.onchange = function () { F.map[+sel.getAttribute('data-map')] = +sel.value; afficherFichier(); apercuImport(); };
+    });
+  }
   function apercuImport() {
-    var rows = analyserCollage($('impTxt').value);
+    var rows = S.impFichier && S.impFichier.map[0] >= 0 ? lignesImport() : [];
     S.importRows = rows;
     clearTimeout(S.ti);
     if (!rows.length) { $('impApercu').innerHTML = ''; $('impGo').disabled = true; $('impGo').textContent = 'Importer'; return; }
-    if (rows.length > 5000) {
-      $('impApercu').innerHTML = '<div class="alerts">' + rows.length.toLocaleString('fr-FR') + ' lignes : 5 000 maximum par import. Colle ton fichier en plusieurs fois.</div>';
-      $('impGo').disabled = true; $('impGo').textContent = 'Trop de lignes'; return;
-    }
+    if (rows.length > 5000) { afficherApercu(rows, null, true); return; } // gros fichier : doublons écartés pendant l'import
     $('impGo').disabled = true; $('impGo').textContent = 'Vérification des doublons…';
-    afficherApercu(rows, null);
+    afficherApercu(rows, null, false);
     S.ti = setTimeout(function () {
       var envoi = rows;
-      api('analyserImport', S.token, rows).then(function (r) { if (S.importRows === envoi) afficherApercu(rows, r); }).catch(erreur);
-    }, 500);
+      api('analyserImport', S.token, rows).then(function (r) { if (S.importRows === envoi) afficherApercu(rows, r, false); }).catch(erreur);
+    }, 400);
   }
-  function afficherApercu(rows, r) {
+  function afficherApercu(rows, r, gros) {
     var mode = $('impMode').value, ag = S.data.agents || [], tour = 0;
     var marques = r ? r.marques : rows.map(function (x) { return x[0] ? '?' : 'vide'; });
     var agentDe = function (x) {
@@ -971,31 +1129,61 @@ textarea.field { min-height: 96px; resize: vertical; }
     };
     var lignesTab = rows.slice(0, 8).map(function (x, i) {
       var a = marques[i] === 'vide' || marques[i] === 'dup' ? '' : agentDe(x);
-      return '<tr class="' + (marques[i] === 'dup' ? 'dup' : '') + '"><td>' + esc(x[0] || '(vide)') + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[5]) + '</td><td>' + esc(a) + '</td></tr>';
+      return '<tr class="' + (marques[i] === 'dup' ? 'dup' : '') + '"><td>' + esc(x[0] || '(vide)') + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4]) + '</td><td>' + esc(x[5]) + '</td><td>' + esc(a) + '</td></tr>';
     }).join('');
-    var st = function (v) { return r ? v.toLocaleString('fr-FR') : '…'; };
-    $('impApercu').innerHTML = '<div class="imp-stats"><div class="stat ok"><b>' + st(r ? r.ok : 0) + '</b><span>à importer</span></div>' +
-      '<div class="stat warn"><b>' + st(r ? r.dup : 0) + '</b><span>déjà en base (ignorés)</span></div>' +
-      '<div class="stat bad"><b>' + st(r ? r.vide : 0) + '</b><span>sans entreprise (ignorés)</span></div></div>' +
-      '<div class="k-label">Aperçu' + (rows.length > 8 ? ' des 8 premières lignes sur ' + rows.length.toLocaleString('fr-FR') : '') + '</div>' +
-      '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Entreprise</th><th>Contact</th><th>Téléphone</th><th>Ville</th><th>Attribué à</th></tr></thead><tbody>' + lignesTab + '</tbody></table></div>' +
+    var nf = function (v) { return v.toLocaleString('fr-FR'); }, st = function (v) { return r ? nf(v) : '…'; };
+    var avecEnt = rows.filter(function (x) { return x[0]; }).length;
+    $('impApercu').innerHTML = (gros
+      ? '<div class="note-imp">📊 <b>' + nf(rows.length) + ' lignes</b>, dont ' + nf(avecEnt) + ' avec une entreprise. Les doublons (même téléphone ou même entreprise que dans la base) seront écartés pendant l\'import, par paquets de ' + nf(IMP_PAQUET) + '.</div>'
+      : '<div class="imp-stats"><div class="stat ok"><b>' + st(r ? r.ok : 0) + '</b><span>à importer</span></div>' +
+        '<div class="stat warn"><b>' + st(r ? r.dup : 0) + '</b><span>déjà en base (ignorés)</span></div>' +
+        '<div class="stat bad"><b>' + st(r ? r.vide : 0) + '</b><span>sans entreprise (ignorés)</span></div></div>') +
+      '<div class="k-label">Aperçu' + (rows.length > 8 ? ' des 8 premières lignes sur ' + nf(rows.length) : '') + '</div>' +
+      '<div class="ptable-wrap"><table class="ptable"><thead><tr><th>Entreprise</th><th>Contact</th><th>Téléphone</th><th>E-mail</th><th>Ville</th><th>Attribué à</th></tr></thead><tbody>' + lignesTab + '</tbody></table></div>' +
       (mode === 'colonne' && rows.some(function (x) { return x[7] && ag.indexOf(x[7]) < 0; }) ? '<div class="alerts" style="color:var(--warn)">⚠️ Certains noms de la colonne Agent ne sont pas dans l\'équipe : ces clients iront dans la réserve.</div>' : '');
+    if (gros) { $('impGo').disabled = !avecEnt; $('impGo').textContent = 'Importer ' + nf(avecEnt) + ' lignes'; return; }
     if (!r) return;
     $('impGo').disabled = r.ok === 0;
-    $('impGo').textContent = r.ok ? 'Importer ' + r.ok.toLocaleString('fr-FR') + ' client' + (r.ok > 1 ? 's' : '') : 'Rien à importer';
+    $('impGo').textContent = r.ok ? 'Importer ' + nf(r.ok) + ' client' + (r.ok > 1 ? 's' : '') : 'Rien à importer';
   }
   function lancerImport() {
-    var b = $('impGo'); b.disabled = true; b.textContent = 'Import en cours…';
-    api('importerClients', S.token, S.importRows, $('impMode').value).then(function (r) {
-      $('impApercu').innerHTML = '<div class="done-box"><b>✅ ' + r.importes.toLocaleString('fr-FR') + ' client(s) importé(s)</b>' +
-        (r.importes ? '<div>Numéros ' + esc(r.premier) + ' à ' + esc(r.dernier) + ', étape « 🆕 À contacter »' + (r.reserve ? ', dans la réserve.' : '.') + '</div>' : '') +
-        (r.reserve && r.importes ? '<button class="btn-sec" id="impListes" style="margin-top:10px">📦 Distribuer des listes aux agents</button>' : '') +
-        (r.doublons.length ? '<div style="margin-top:6px">Déjà en base, ignorés : ' + esc(r.doublons.slice(0, 10).join(', ')) + (r.doublons.length > 10 ? '…' : '') + '</div>' : '') +
-        (r.ignorees.length ? '<div style="margin-top:6px">Lignes sans entreprise ignorées : ' + r.ignorees.length + '</div>' : '') + '</div>';
-      $('impTxt').value = ''; S.importRows = []; b.textContent = 'Terminé';
+    var rows = S.importRows.slice(), mode = $('impMode').value, b = $('impGo'), total = rows.length;
+    var bilan = { importes: 0, doublons: 0, ignorees: 0, premier: '', dernier: '', reserve: mode === 'aucun', exemples: [] };
+    b.disabled = true; $('impFile').disabled = true;
+    var barre = function (fait) {
+      var pct = Math.round(fait / total * 100);
+      $('impApercu').innerHTML = '<div class="prog"><div class="prog-h"><b>Import en cours…</b><span>' + fait.toLocaleString('fr-FR') + ' / ' + total.toLocaleString('fr-FR') + ' lignes</span></div>' +
+        '<div class="bar"><span style="width:' + pct + '%"></span></div><div class="m">Ne ferme pas cette fenêtre.</div></div>';
+      b.textContent = 'Import en cours… ' + pct + ' %';
+    };
+    var paquet = function (i) {
+      if (i >= total) return Promise.resolve();
+      barre(i);
+      return api('importerClients', S.token, rows.slice(i, i + IMP_PAQUET), mode).then(function (r) {
+        bilan.importes += r.importes; bilan.doublons += r.doublons.length; bilan.ignorees += r.ignorees.length;
+        if (r.importes) { bilan.premier = bilan.premier || r.premier; bilan.dernier = r.dernier; }
+        if (bilan.exemples.length < 10) bilan.exemples = bilan.exemples.concat(r.doublons).slice(0, 10);
+        return paquet(i + IMP_PAQUET);
+      }).catch(function (e) { e.fait = i; throw e; });
+    };
+    paquet(0).then(function () {
+      var nf = function (v) { return v.toLocaleString('fr-FR'); };
+      $('impApercu').innerHTML = '<div class="done-box"><b>✅ ' + nf(bilan.importes) + ' client(s) importé(s)</b>' +
+        (bilan.importes ? '<div>Numéros ' + esc(bilan.premier) + ' à ' + esc(bilan.dernier) + ', étape « 🆕 À contacter »' + (bilan.reserve ? ', dans la réserve.' : '.') + '</div>' : '') +
+        (bilan.reserve && bilan.importes ? '<button class="btn-sec" id="impListes" style="margin-top:10px">📦 Distribuer des listes aux agents</button>' : '') +
+        (bilan.doublons ? '<div style="margin-top:6px">Déjà en base, ignorés : ' + nf(bilan.doublons) + (bilan.exemples.length ? ' (' + esc(bilan.exemples.join(', ')) + (bilan.doublons > bilan.exemples.length ? '…' : '') + ')' : '') + '</div>' : '') +
+        (bilan.ignorees ? '<div style="margin-top:6px">Lignes sans entreprise ignorées : ' + nf(bilan.ignorees) + '</div>' : '') + '</div>';
+      S.importRows = []; S.impFichier = null; $('impFichier').innerHTML = ''; $('impFile').disabled = false; $('impFile').value = '';
+      b.textContent = 'Terminé';
       if ($('impListes')) $('impListes').onclick = ouvrirListes;
       charger();
-    }).catch(function (e) { b.disabled = false; b.textContent = 'Importer'; erreur(e); });
+    }).catch(function (e) {
+      var fait = e.fait || 0;
+      $('impApercu').innerHTML = '<div class="done-box" style="background:#fdeceb"><b>⚠️ Import interrompu</b><div>' + bilan.importes.toLocaleString('fr-FR') + ' client(s) déjà importé(s) avant l\'arrêt (ligne ' + fait.toLocaleString('fr-FR') + ' sur ' + total.toLocaleString('fr-FR') + ').</div>' +
+        '<div style="margin-top:6px">Relance l\'import avec le même fichier : les clients déjà importés seront reconnus comme doublons et ignorés.</div></div>';
+      b.disabled = false; b.textContent = 'Relancer l\'import'; $('impFile').disabled = false; erreur(e);
+      if (bilan.importes) charger();
+    });
   }
 
   // ───────── Équipe & objectifs (superviseur : objectifs · direction : objectifs et équipe) ─────────
