@@ -267,14 +267,39 @@ textarea.field { min-height: 96px; resize: vertical; }
 .prog .m { color: var(--muted); font-size: 13px; margin-top: 6px; }
 @media (min-width: 960px) { .map-grid { grid-template-columns: repeat(4, 1fr); } }
 .done-box b { font-size: 18px; }
+.map-t { grid-column: 1 / -1; font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+.maj-av { background: #fff8e6; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 13.5px; display: grid; gap: 6px; }
 
 /* ── Recherche, listes, aide ── */
 .aide { font-size: 13.5px; color: var(--muted); margin: 10px 2px 0; }
 .searching { color: var(--muted); font-size: 13px; padding: 6px 2px; }
+.recus { background: #f1ecff; border: 1px solid #d9cdfa; border-radius: 18px; padding: 4px 14px 14px; margin: 12px 0 4px; }
+.recus h2 { margin-top: 12px; }
+.recu { background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.recu .t { font-weight: 800; }
+.recu .m { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.recu .msg { font-size: 14px; margin-top: 6px; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
+.recu .r-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.recu .r-btns .btn { margin-top: 0; min-height: 46px; }
+.recu .refus { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+.tag.relais { background: #f1ecff; color: #5b3fb0; }
+.relais-box { background: #f1ecff; border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+.relais-box .r-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .sec-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 2px 6px; }
 .confier { background: var(--bg); border-radius: 12px; padding: 2px 12px 10px; margin-top: 6px; }
 .confier-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .confier-row .btn-sec { margin-top: 0; height: 48px; }
+.c-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.c-bar .link { margin: 6px 0 0; padding: 0; }
+.selrow { display: grid; grid-template-columns: 34px 1fr; align-items: center; cursor: pointer; }
+.selrow .cb { font-size: 22px; color: var(--muted); text-align: center; }
+.selrow.on .cb { color: var(--brand); }
+.selrow.on .item { outline: 2px solid var(--brand); }
+.selrow .acts { display: none; }
+.sel-bar { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 4; margin-top: 12px; background: var(--ink); color: #fff; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.sel-bar span { font-weight: 800; margin-right: auto; }
+.sel-bar button { border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 800; background: rgba(255,255,255,.14); color: #fff; }
+.sel-bar button.go { background: var(--cta); }
 .c-info { font-size: 13.5px; color: var(--muted); font-weight: 700; margin: 6px 2px 0; min-height: 18px; }
 .l-set { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0 12px; }
 .l-agents { display: grid; gap: 10px; margin-top: 6px; }
@@ -392,6 +417,8 @@ textarea.field { min-height: 96px; resize: vertical; }
     <div id="v-jour">
       <div class="hello" id="hello">Bonjour</div>
       <p class="sub">Tes objectifs et tes relances du jour.</p>
+      <div id="blocRecus" class="recus hidden"><h2>📥 Relais à accepter <span class="count" id="nbRecus">0</span></h2>
+        <p class="sub" style="margin-top:-4px">Un collègue te propose de reprendre ces clients. Ils passent dans ta liste quand tu acceptes.</p><div class="list" id="recus"></div></div>
       <div class="kpis" id="kpis"></div>
       <div class="cols2">
         <div><h2>À relancer <span class="count" id="nbRel">0</span></h2><div class="list" id="relances"></div>
@@ -458,11 +485,15 @@ textarea.field { min-height: 96px; resize: vertical; }
           <div><label class="lbl" for="hNext">Heure</label><input id="hNext" class="field" type="time" step="900"></div>
         </div>
         <label class="lbl" for="aNext">Quoi ? <span style="color:var(--muted);font-weight:600">(facultatif)</span></label>
+        <div class="quick" id="quoi">
+          <button class="chip" data-quoi="Rappeler">📞 Rappeler</button><button class="chip" data-quoi="Envoyer un e-mail">✉️ Écrire un e-mail</button>
+          <button class="chip" data-quoi="Continuer sur WhatsApp">💬 Suite sur WhatsApp</button><button class="chip" data-quoi="Dossier à déposer">📁 Dossier à déposer</button>
+        </div>
         <input id="aNext" class="field" placeholder="Ex. rappeler pour confirmer le RDV" autocomplete="off">
         <div id="pourBox" class="hidden">
-          <label class="lbl" for="pourQui">Qui va au RDV ?</label>
+          <label class="lbl" for="pourQui" id="pourLbl">Qui s'occupe de la suite ?</label>
           <select id="pourQui" class="field"></select>
-          <p class="aide">Si c'est un collègue, le client et le RDV passent dans sa liste, et il est prévenu par e-mail.</p>
+          <p class="aide" id="pourAide">Si c'est quelqu'un d'autre, le client passe dans sa liste avec cette action, et la personne est prévenue par e-mail.</p>
         </div>
       </div>
 
@@ -477,8 +508,9 @@ textarea.field { min-height: 96px; resize: vertical; }
       <div class="hello">Clients</div>
       <input id="cq" class="field" type="search" placeholder="Rechercher un client" style="margin-top:10px" autocomplete="off">
       <div class="filters" id="cFilters"></div>
-      <div class="c-info" id="cInfo"></div>
+      <div class="c-bar"><div class="c-info" id="cInfo"></div><button class="link hidden" id="cSel" type="button">☑ Sélectionner</button></div>
       <div class="list" id="cList" style="margin-top:8px"></div>
+      <div class="sel-bar hidden" id="selBar"><span id="selN">0 sélectionné</span><button type="button" id="selTout">Tout cocher</button><button type="button" id="selFin">Annuler</button><button type="button" class="go" id="selModif">Modifier ›</button></div>
       <div id="cAutres"></div>
       <button class="link hidden" id="cPlus">Afficher plus ›</button>
     </div>
@@ -710,7 +742,33 @@ textarea.field { min-height: 96px; resize: vertical; }
   // ───────── Ma journée ─────────
   function niveau(f, c) { if (!c) return ''; var p = f / c; return p >= 1 ? '' : p >= 0.5 ? 'mid' : 'low'; }
   function largeur(f, c) { return c ? Math.min(100, Math.round(f / c * 100)) : 0; }
+  function rendreRecus(d) {
+    var l = d.relaisRecus || [];
+    $('blocRecus').classList.toggle('hidden', !l.length);
+    $('nbRecus').textContent = l.length;
+    $('recus').innerHTML = l.map(function (r) {
+      return '<div class="recu" data-recu="' + esc(r.id) + '"><div class="t">' + esc(r.entreprise) + ' ' + tagTemp(r.temp) + '</div>' +
+        '<div class="m">De <b>' + esc(r.de) + '</b>' + (r.le ? ' · ' + esc(r.le) : '') + (r.contact ? ' · ' + esc(r.contact) : '') + '</div>' +
+        (r.action || r.quand ? '<div class="m">➡️ ' + esc(r.action || 'Suite') + (r.quand ? ' — ' + esc(r.quand) : '') + '</div>' : '') +
+        (r.message ? '<div class="msg">💬 ' + esc(r.message) + '</div>' : '') +
+        '<div class="r-btns"><button class="btn" data-accepter="' + esc(r.id) + '">✅ J\'accepte</button><button class="btn-sec" data-refuser="' + esc(r.id) + '">Refuser</button></div>' +
+        '<div class="refus hidden"><input class="field" maxlength="300" placeholder="Pourquoi ? (facultatif)" autocomplete="off"><button class="btn-sec" data-refus-ok="' + esc(r.id) + '">Confirmer</button></div></div>';
+    }).join('');
+  }
+  $('recus').onclick = function (e) {
+    var b = e.target.closest('[data-accepter],[data-refuser],[data-refus-ok]'); if (!b) return;
+    var carte = b.closest('.recu');
+    if (b.hasAttribute('data-refuser')) { carte.querySelector('.refus').classList.remove('hidden'); carte.querySelector('.refus input').focus(); return; }
+    var id = b.getAttribute('data-accepter') || b.getAttribute('data-refus-ok'), oui = b.hasAttribute('data-accepter');
+    Array.prototype.forEach.call(carte.querySelectorAll('button'), function (x) { x.disabled = true; });
+    b.textContent = '…';
+    api('repondreRelais', S.token, id, oui, oui ? '' : carte.querySelector('.refus input').value.trim()).then(function (d) {
+      appliquer(d); toast(d.message);
+      Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; });
+    }).catch(function (e) { erreur(e); charger(); });
+  };
   function rendreJour(d) {
+    rendreRecus(d);
     $('kpis').innerHTML = d.cartes.map(function (k, i) {
       var cible = k.cible ? '<small> / ' + k.cible + '</small>' : '';
       return '<div class="kpi' + (i === 0 ? ' big' : '') + '"><div><div class="k-label">' + esc(k.label) + '</div>' +
@@ -745,7 +803,8 @@ textarea.field { min-height: 96px; resize: vertical; }
     return '<div class="item' + (c.retard ? ' late' : '') + '">' +
       '<div class="t">' + esc(c.entreprise) + ' ' + tagTemp(c.temp) + '</div>' +
       '<div class="m">' + esc(c.contact || '') + (c.action ? ' · ' + esc(c.action) : '') + '</div>' +
-      '<div class="when">' + (c.quand ? (c.retard ? '⏰ ' : '🕒 ') + esc(c.quand) : '<span class="tag step">' + esc(c.etape) + '</span>') + '</div>' +
+      '<div class="when">' + (c.quand ? (c.retard ? '⏰ ' : '🕒 ') + esc(c.quand) : '<span class="tag step">' + esc(c.etape) + '</span>') +
+        (S.data && S.data.relaisEnvoyes && S.data.relaisEnvoyes[c.id] ? ' <span class="tag relais">⏳ proposé à ' + esc(S.data.relaisEnvoyes[c.id].a) + '</span>' : '') + '</div>' +
       '<div class="acts">' + (tel ? '<a class="round call" href="tel:' + esc(tel) + '" aria-label="Appeler">📞</a>' : '') +
       '<button class="round go" data-saisir="' + esc(c.id) + '" aria-label="Saisir un contact">✎</button></div></div>';
   }
@@ -776,10 +835,22 @@ textarea.field { min-height: 96px; resize: vertical; }
     var s = new Date(a); s.setDate(a.getDate() + 7); out.push(['Dans 1 semaine', iso(s)]);
     return out;
   }
+  /** Personnes qui peuvent reprendre un client (toute l'équipe active), avec leur rôle quand on le connaît. */
+  function repreneurs(sauf) {
+    var eq = S.data.equipe || (S.data.collegues || []).map(function (n) { return { nom: n, role: '' }; });
+    return eq.filter(function (x) { return x.nom !== sauf; });
+  }
+  function optionsRepreneurs(liste) {
+    var noms = { Agent: 'Agents', Superviseur: 'Superviseurs', Direction: 'Direction' }, groupes = {};
+    liste.forEach(function (x) { (groupes[x.role || ''] = groupes[x.role || ''] || []).push(x.nom); });
+    return ['Agent', 'Superviseur', 'Direction', ''].filter(function (r) { return groupes[r]; }).map(function (r) {
+      var o = groupes[r].map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+      return r ? '<optgroup label="' + noms[r] + '">' + o + '</optgroup>' : o;
+    }).join('');
+  }
   function remplirPourQui() {
     var v = $('pourQui').value;
-    $('pourQui').innerHTML = '<option value="">Moi (' + esc(S.data.nom) + ')</option>' +
-      (S.data.collegues || []).filter(function (n) { return n !== S.data.nom; }).map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+    $('pourQui').innerHTML = '<option value="">Moi (' + esc(S.data.nom) + ')</option>' + optionsRepreneurs(repreneurs(S.data.nom));
     $('pourQui').value = v || '';
   }
   function reinitialiser() {
@@ -799,13 +870,22 @@ textarea.field { min-height: 96px; resize: vertical; }
     var fermant = L.fermants.indexOf(f.resultat) >= 0;
     $('nextBox').classList.toggle('hidden', fermant);
     $('nextTitle').textContent = f.resultat === L.rdv ? 'Date et heure du RDV' : 'Prochaine action';
-    $('pourBox').classList.toggle('hidden', f.resultat !== L.rdv || !(S.data.collegues || []).some(function (n) { return n !== S.data.nom; }));
+    // Relais : après tout contact qui a une suite, quelqu'un d'autre peut la prendre en charge
+    $('pourBox').classList.toggle('hidden', !f.resultat || !repreneurs(S.data.nom).length);
+    $('pourLbl').textContent = f.resultat === L.rdv ? 'Qui va au RDV ?' : 'Qui s\'occupe de la suite ?';
+    $('pourAide').textContent = S.data.role === 'Agent'
+      ? 'Si c\'est quelqu\'un d\'autre, il ou elle reçoit un e-mail et doit accepter le relais dans l\'appli : le client' + (f.resultat === L.rdv ? ' et le RDV passent' : ' passe') + ' alors dans sa liste. En attendant, il reste dans la tienne.'
+      : 'Si c\'est quelqu\'un d\'autre, le client' + (f.resultat === L.rdv ? ' et le RDV passent' : ' passe') + ' directement dans sa liste, et la personne est prévenue par e-mail.';
+    $('quoi').classList.toggle('hidden', f.resultat === L.rdv);
+    Array.prototype.forEach.call($('quoi').children, function (b) { b.classList.toggle('on', b.getAttribute('data-quoi') === $('aNext').value); });
   }
   $('canaux').onclick = function (e) { var b = e.target.closest('[data-canal]'); if (b) { S.form.canal = b.getAttribute('data-canal'); majChips(); } };
   $('resultats').onclick = function (e) { var b = e.target.closest('[data-res]'); if (b) { S.form.resultat = b.getAttribute('data-res'); majChips(); } };
   $('temps').onclick = function (e) { var b = e.target.closest('[data-temp]'); if (b) { S.form.temperature = b.getAttribute('data-temp'); majChips(); } };
   $('quick').onclick = function (e) { var b = e.target.closest('[data-d]'); if (b) { $('dNext').value = b.getAttribute('data-d'); majChips(); } };
   $('dNext').onchange = majChips;
+  $('quoi').onclick = function (e) { var b = e.target.closest('[data-quoi]'); if (b) { $('aNext').value = b.getAttribute('data-quoi'); majChips(); } };
+  $('aNext').oninput = majChips;
 
   function chercher(q, liste, max) {
     q = q.trim().toLowerCase(); if (q.length < 2) return [];
@@ -871,7 +951,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     var p = {
       clientId: f.clientId, canal: f.canal, resultat: f.resultat, temperature: f.temperature, compteRendu: $('cr').value.trim(),
       date: fermant ? '' : $('dNext').value, heure: fermant ? '' : $('hNext').value, action: $('aNext').value.trim(),
-      pourQui: f.resultat === L.rdv ? $('pourQui').value : '',
+      pourQui: fermant ? '' : $('pourQui').value,
       nouveau: f.nouveau ? { entreprise: $('nEnt').value.trim(), contact: $('nCon').value.trim(), tel: $('nTel').value.trim(), email: $('nMail').value.trim() } : null
     };
     var b = $('btnSave'); b.disabled = true; b.textContent = 'Enregistrement…';
@@ -890,15 +970,19 @@ textarea.field { min-height: 96px; resize: vertical; }
       ? [['nouveaux', '🆕 À appeler'], ['mine', 'Mes clients'], ['hot', T[0]], ['cold', T[1]], ['late', '⏰ En retard']]
       : [['all', 'Tous'], ['reserve', '📦 Réserve'], ['hot', T[0]], ['cold', T[1]], ['late', '⏰ En retard'], ['mine', 'Mes clients']];
   }
-  $('cFilters').onclick = function (e) { var b = e.target.closest('[data-f]'); if (b) { S.filtre = b.getAttribute('data-f'); S.cMax = 60; rendreClients(); } };
+  $('cFilters').onclick = function (e) { var b = e.target.closest('[data-f]'); if (b) { S.filtre = b.getAttribute('data-f'); S.cMax = 60; if (S.sel) { S.sel = {}; majSelection(); } rendreClients(); } };
   $('cq').oninput = function () { S.cMax = 60; clearTimeout(S.tc); S.tc = setTimeout(rendreClients, S.data && S.data.role === 'Agent' ? 0 : 350); };
   $('cPlus').onclick = function () { S.cMax = Math.min(S.cMax + 60, 300); rendreClients(); };
-  function carteClient(c) { return '<div data-fiche="' + esc(c.id) + '" style="cursor:pointer">' + ligneClient(c) + '</div>'; }
+  function carteClient(c) {
+    if (S.sel) return '<div class="selrow' + (S.sel[c.id] ? ' on' : '') + '" data-sel="' + esc(c.id) + '"><span class="cb">' + (S.sel[c.id] ? '☑' : '☐') + '</span>' + ligneClient(c) + '</div>';
+    return '<div data-fiche="' + esc(c.id) + '" style="cursor:pointer">' + ligneClient(c) + '</div>';
+  }
   function rendreClients() {
     if (!S.data) return;
     var F = filtresRole();
     if (!F.some(function (f) { return f[0] === S.filtre; })) S.filtre = F[0][0];
     $('cFilters').innerHTML = F.map(function (f) { return '<button class="chip' + (f[0] === S.filtre ? ' on' : '') + '" data-f="' + f[0] + '">' + esc(f[1]) + '</button>'; }).join('');
+    $('cSel').classList.toggle('hidden', S.data.role === 'Agent' || !!S.sel);
     if ($('v-clients').classList.contains('hidden')) return; // chargé à l'ouverture de l'onglet
     var q = $('cq').value.trim(), f = S.filtre, id = ++S.cReq;
     $('cAutres').innerHTML = '';
@@ -937,12 +1021,67 @@ textarea.field { min-height: 96px; resize: vertical; }
       .catch(function (e) { if (id !== S.cReq) return; if (deja) afficherListe(deja); else { $('cInfo').textContent = ''; erreur(e); } });
   }
   function afficherListe(r, ancienne) {
-    memoriser(r.clients);
+    memoriser(r.clients); S.cAff = r.clients;
     $('cInfo').innerHTML = esc(r.total.toLocaleString('fr-FR') + ' client' + (r.total > 1 ? 's' : '') + (r.total > r.clients.length ? ' · ' + r.clients.length + ' affichés' : '')) +
       (ancienne ? ' <span class="maj-l">· mise à jour…</span>' : '');
     $('cList').innerHTML = r.clients.length ? r.clients.map(carteClient).join('') : '<div class="empty">Aucun client dans cette liste.</div>';
     $('cPlus').classList.toggle('hidden', r.total <= r.clients.length || S.cMax >= 300);
   }
+  // ───────── Sélection de plusieurs clients et modification en lot (superviseur, direction) ─────────
+  S.sel = null;
+  function majSelection() {
+    var n = S.sel ? Object.keys(S.sel).length : 0;
+    $('selBar').classList.toggle('hidden', !S.sel);
+    $('selN').textContent = n + ' sélectionné' + (n > 1 ? 's' : '');
+    $('selModif').disabled = !n;
+    $('cSel').classList.toggle('hidden', !!S.sel || !S.data || S.data.role === 'Agent');
+    Array.prototype.forEach.call(document.querySelectorAll('#cList [data-sel]'), function (x) {
+      var on = !!(S.sel && S.sel[x.getAttribute('data-sel')]); x.classList.toggle('on', on); x.querySelector('.cb').textContent = on ? '☑' : '☐';
+    });
+  }
+  $('cSel').onclick = function () { S.sel = {}; if (S.cAff) $('cList').innerHTML = S.cAff.map(carteClient).join(''); majSelection(); };
+  $('selFin').onclick = function () { S.sel = null; majSelection(); rendreClients(); };
+  $('selTout').onclick = function () {
+    var tous = (S.cAff || []).every(function (c) { return S.sel[c.id]; });
+    (S.cAff || []).forEach(function (c) { if (tous) delete S.sel[c.id]; else S.sel[c.id] = 1; });
+    majSelection();
+  };
+  $('cList').addEventListener('click', function (e) {
+    var r = S.sel && e.target.closest('[data-sel]'); if (!r) return;
+    e.stopPropagation(); e.preventDefault();
+    var id = r.getAttribute('data-sel'); if (S.sel[id]) delete S.sel[id]; else S.sel[id] = 1;
+    majSelection();
+  }, true);
+  $('selModif').onclick = function () {
+    var ids = Object.keys(S.sel || {}); if (!ids.length) return;
+    var L = S.data.listes, T = L.temperatures, bg = $('sheet');
+    var etapes = L.etapes || [];
+    bg.innerHTML = '<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>✏️ Modifier ' + ids.length + ' client' + (ids.length > 1 ? 's' : '') + '</h3>' +
+      '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="lotClose">Fermer</button></div>' +
+      '<p class="sub" style="margin:4px 0 0">Ne remplis que ce qui doit changer. Le reste ne bouge pas. Chaque changement est noté dans l\'historique des clients.</p>' +
+      '<label class="lbl" for="lotEtape">Étape</label><select id="lotEtape" class="field"><option value="">— ne pas changer —</option>' + etapes.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
+      '<label class="lbl" for="lotAgent">Attribuer à</label><select id="lotAgent" class="field"><option value="-">— ne pas changer —</option><option value="">📦 La réserve</option>' + optionsRepreneurs(repreneurs('')) + '</select>' +
+      '<label class="lbl" for="lotTemp">Potentiel</label><select id="lotTemp" class="field"><option value="">— ne pas changer —</option>' + T.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>' +
+      '<label class="lbl" for="lotAction">Prochaine action</label><div class="quick" id="lotQuoi"><button class="chip" data-q="Rappeler">📞 Rappeler</button><button class="chip" data-q="Envoyer un e-mail">✉️ E-mail</button><button class="chip" data-q="Continuer sur WhatsApp">💬 WhatsApp</button><button class="chip" data-q="Dossier à déposer">📁 Dossier</button></div>' +
+      '<input id="lotAction" class="field" placeholder="— ne pas changer —" autocomplete="off" maxlength="200">' +
+      '<div class="row2"><div><label class="lbl" for="lotDate">Date</label><input id="lotDate" class="field" type="date"></div><div><label class="lbl" for="lotHeure">Heure</label><input id="lotHeure" class="field" type="time" step="900"></div></div>' +
+      '<div id="lotErr" class="alerts"></div><button class="btn" id="lotGo">Appliquer à ' + ids.length + ' client' + (ids.length > 1 ? 's' : '') + '</button></div>';
+    bg.classList.remove('hidden');
+    $('lotClose').onclick = fermerFiche;
+    $('lotQuoi').onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) $('lotAction').value = b.getAttribute('data-q'); };
+    $('lotGo').onclick = function () {
+      var ch = { etape: $('lotEtape').value, temperature: $('lotTemp').value, action: $('lotAction').value.trim(), date: $('lotDate').value, heure: $('lotHeure').value };
+      if ($('lotAgent').value !== '-') ch.agent = $('lotAgent').value;
+      if (!ch.etape && !ch.temperature && !ch.action && !ch.date && ch.agent === undefined) { $('lotErr').textContent = 'Choisis au moins une chose à changer.'; return; }
+      var b = this; b.disabled = true; b.textContent = 'Modification en cours…';
+      api('modifierEnLot', S.token, ids, ch).then(function (r) {
+        fermerFiche(); S.sel = null; majSelection();
+        toast('✅ ' + r.n + ' client' + (r.n > 1 ? 's' : '') + ' modifié' + (r.n > 1 ? 's' : '') + (r.introuvables.length ? ' · ' + r.introuvables.length + ' introuvable(s)' : ''));
+        Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; });
+        rendreClients(); charger();
+      }).catch(function (e) { b.disabled = false; b.textContent = 'Appliquer à ' + ids.length + ' clients'; $('lotErr').textContent = ((e && e.message) || '').replace(/^Error:\s*/, ''); });
+    };
+  };
   // Listes de la direction : gardées sur le téléphone (1re page de chaque filtre) ; une seule demande à la fois par liste.
   S.cReq = 0; S.cCache = {}; S.cVol = {};
   function cleListe(f, n) { return f + '|' + n; }
@@ -975,10 +1114,20 @@ textarea.field { min-height: 96px; resize: vertical; }
     var dl = [['Contact', c.contact + (c.fonction ? ' (' + c.fonction + ')' : '')], ['Téléphone', c.tel], ['E-mail', c.email], ['Ville', c.ville],
       ['Agent', c.agent || '📦 Réserve'], ['Étape', c.etape], ['Prochaine action', c.action ? c.action + (c.quand ? ' — ' + c.quand : '') : ''],
     ].concat(c.jalons || [['Compte créé', c.compte], ['1re transaction', c.transaction]]).filter(function (x) { return String(x[1] || '').trim(); });
-    var autres = (S.data.collegues || []).filter(function (n) { return n !== c.agent; });
-    var confier = S.data.role !== 'Agent' && autres.length ? '<div class="confier"><label class="lbl" for="fAgent">Confier ce client à</label><div class="confier-row">' +
-      '<select id="fAgent" class="field">' + autres.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' +
-      '<button class="btn-sec" id="fConfier">Confier</button></div><p class="aide">Son RDV à venir passe aussi dans l\'agenda du nouvel agent.</p></div>' : '';
+    var autres = repreneurs(c.agent).filter(function (x) { return x.nom !== S.data.nom || S.data.role !== 'Agent'; });
+    var peut = S.data.role !== 'Agent' || c.agent === S.data.nom, agentRelais = S.data.role === 'Agent';
+    var confier = peut && autres.length ? '<div class="confier"><label class="lbl" for="fAgent">' + (agentRelais ? 'Passer le relais à' : 'Confier ce client à') + '</label><div class="confier-row">' +
+      '<select id="fAgent" class="field">' + optionsRepreneurs(autres) + '</select>' +
+      '<button class="btn-sec" id="fConfier">' + (agentRelais ? 'Proposer' : 'Confier') + '</button></div>' +
+      '<input id="fNote" class="field" style="margin-top:8px" maxlength="500" placeholder="Message pour la personne (facultatif) : ex. veut un devis, préfère WhatsApp" autocomplete="off">' +
+      '<p class="aide">' + (agentRelais ? 'La personne reçoit un e-mail et doit accepter dans l\'appli. Le client passe alors dans sa liste, avec sa prochaine action et son RDV.'
+        : 'Le client passe directement dans sa liste avec sa prochaine action ; son RDV à venir passe dans son agenda. Elle est prévenue par e-mail.') + '</p></div>' : '';
+    var R = c.relais, pourMoi = R && R.a === S.data.nom;
+    var relaisBox = R ? '<div class="relais-box">⏳ <b>Relais proposé</b> par ' + esc(R.de) + ' à <b>' + esc(R.a) + '</b>' + (R.le ? ' le ' + esc(R.le) : '') + ', en attente de réponse.' +
+      (R.message ? '<div style="margin-top:4px">💬 ' + esc(R.message) + '</div>' : '') + '<div class="r-btns">' +
+      (pourMoi ? '<button class="btn-sec" id="fAccepter">✅ J\'accepte</button><button class="btn-sec" id="fRefuser">Refuser</button>' : '') +
+      (R.de === S.data.nom || S.data.role !== 'Agent' ? '<button class="btn-sec" id="fAnnuler">Annuler le relais</button>' : '') + '</div></div>' : '';
+    if (R && !pourMoi) confier = relaisBox + confier; else if (R) confier = relaisBox;
     bg.innerHTML = '<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px">' +
       '<div><h3>' + esc(c.entreprise) + '</h3>' + tagTemp(c.temp) + ' <span class="tag step">' + esc(c.id) + '</span></div>' +
       '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="closeSheet">Fermer</button></div>' +
@@ -988,13 +1137,21 @@ textarea.field { min-height: 96px; resize: vertical; }
       '<button data-saisir="' + esc(c.id) + '">✎ Saisir un contact</button></div></div>';
     $('closeSheet').onclick = fermerFiche;
     if ($('fConfier')) $('fConfier').onclick = function () {
-      var b = this, nom = $('fAgent').value; b.disabled = true; b.textContent = '…';
-      api('confierClient', S.token, c.id, nom).then(function (c2) {
-        toast('✅ ' + c2.entreprise + ' est confié à ' + nom + '.'); rendreFiche(c2); charger();
+      var b = this, nom = $('fAgent').value, label = b.textContent; b.disabled = true; b.textContent = '…';
+      api('confierClient', S.token, c.id, nom, $('fNote').value.trim()).then(function (c2) {
+        toast(c2.relais ? '📨 Relais proposé à ' + nom + ' : en attente de sa réponse.' : '🤝 ' + c2.entreprise + ' est maintenant dans la liste de ' + nom + '.'); rendreFiche(c2); charger();
         if (!$('v-clients').classList.contains('hidden')) rendreClients();
-      }).catch(function (e) { b.disabled = false; b.textContent = 'Confier'; erreur(e); });
+      }).catch(function (e) { b.disabled = false; b.textContent = label; erreur(e); });
     };
   }
+  document.addEventListener('click', function (e) { // relais en attente, depuis la fiche
+    var b = e.target.closest('#fAccepter,#fRefuser,#fAnnuler'); if (!b) return;
+    var id = $('sheet').querySelector('[data-saisir]') && $('sheet').querySelector('[data-saisir]').getAttribute('data-saisir'); if (!id) return;
+    b.disabled = true;
+    var fin = function (d) { fermerFiche(); if (d && d.cartes) { appliquer(d); toast(d.message); } else charger(); Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; }); if (!$('v-clients').classList.contains('hidden')) rendreClients(); };
+    if (b.id === 'fAnnuler') api('annulerRelais', S.token, id).then(function () { toast('Relais annulé.'); fin(); }).catch(function (x) { b.disabled = false; erreur(x); });
+    else api('repondreRelais', S.token, id, b.id === 'fAccepter', '').then(fin).catch(function (x) { b.disabled = false; erreur(x); });
+  });
   function fermerFiche() { $('sheet').classList.add('hidden'); $('sheet').innerHTML = ''; }
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) fermerFiche(); });
 
@@ -1067,6 +1224,52 @@ textarea.field { min-height: 96px; resize: vertical; }
     [6, /secteur|activite|domaine|categorie|^type/],
     [7, /agent|commercial|attribue|charge/]
   ];
+  // Mise à jour de clients déjà en base (export HubSpot : statuts, tâches à faire…). Le 3e élément exclut des titres trompeurs.
+  var COLS_MAJ = ['ID', 'Entreprise', 'Contact', 'Téléphone', 'E-mail', 'Étape / statut', 'Prochaine action', 'Date', 'Potentiel', 'Agent', 'Note'];
+  var RECONNAISSANCE_MAJ = [
+    [0, /^id$|^id client$|^identifiant client$/],
+    [7, /echeance|due date|date (de la )?prochaine|prochaine (date|activite)|next activity|date de rappel|rappel le|date (du )?rdv|^date$|date de la tache|task due/],
+    [5, /etape|statut|status|stade|phase|pipeline|cycle de vie|lifecycle/, /tache|task/],
+    [6, /prochaine action|tache|task|a faire|^action|objet|sujet|subject/, /type|statut|status|priorit/],
+    [9, /agent|commercial|attribue|charge|proprietaire|owner|assigne/],
+    [8, /potentiel|temperature|chaleur|priorite|priority/],
+    [10, /note|commentaire|compte rendu|remarque|description|corps|body|message/],
+    [3, /tel|phone|mobile|portable|gsm|numero|whatsapp/],
+    [4, /e-?mail|courriel|mail/],
+    [1, /entreprise|societe|raison sociale|structure|etablissement|company|organisation|enseigne|nom commercial|^client$|nom (du )?client/],
+    [2, /contact|responsable|interlocuteur|gerant|dirigeant|nom complet|^nom$|^name$|personne/]
+  ];
+  S.impSorte = 'nouveaux';
+  function champs() {
+    return S.impSorte === 'maj' ? { cols: COLS_MAJ, regles: RECONNAISSANCE_MAJ } : { cols: COLS_IMPORT, regles: RECONNAISSANCE };
+  }
+  /** Date d'un fichier (Excel, HubSpot, à la française) → « aaaa-mm-jj » ou « aaaa-mm-jj hh:mm » ; « ?texte » si illisible. */
+  function lireDate(v) {
+    if (v == null) return '';
+    var deux = function (n) { return (n < 10 ? '0' : '') + n; };
+    var iso = function (y, mo, j, h, mi) {
+      if (!(y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && j >= 1 && j <= 31)) return null;
+      return y + '-' + deux(mo) + '-' + deux(j) + (h != null && h !== '' && !isNaN(+h) ? ' ' + deux(+h) + ':' + deux(+(mi || 0)) : '');
+    };
+    if (v instanceof Date) return iso(v.getFullYear(), v.getMonth() + 1, v.getDate(), v.getHours() || null, v.getMinutes()) || '';
+    var t = String(v).trim(); if (!t) return '';
+    var n = typeof v === 'number' ? v : (/^\d{5}([.,]\d+)?$/.test(t) ? parseFloat(t.replace(',', '.')) : NaN);
+    if (!isNaN(n) && n > 20000 && n < 80000) { // date Excel (nombre de jours depuis 1900)
+      var d = new Date(Math.round((n - 25569) * 86400000));
+      return iso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), n % 1 ? d.getUTCHours() : null, d.getUTCMinutes()) || '?' + t;
+    }
+    var m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (m) return iso(+m[1], +m[2], +m[3], m[4], m[5]) || '?' + t;
+    m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?:[ ,T]+(\d{1,2})[:h](\d{2}))?\s*(am|pm)?/i);
+    if (m) {
+      var a = +m[1], b = +m[2], y = +m[3], h = m[4] != null ? +m[4] : null;
+      if (y < 100) y += 2000;
+      if (h != null && m[6] && /pm/i.test(m[6]) && h < 12) h += 12;
+      if (h === 12 && m[6] && /am/i.test(m[6])) h = 0;
+      return (a <= 12 && b > 12 ? iso(y, a, b, h, m[5]) : iso(y, b, a, h, m[5])) || '?' + t; // jour/mois par défaut ; mois/jour si le 2e nombre dépasse 12
+    }
+    return '?' + t;
+  }
   var XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
   var IMP_PAQUET = 2000; // lignes envoyées au serveur par appel
   $('btnImport').onclick = ouvrirImport;
@@ -1133,19 +1336,25 @@ textarea.field { min-height: 96px; resize: vertical; }
   }
   /** Trouve la ligne de titres (10 premières lignes) et associe chaque champ à une colonne du fichier. */
   function reconnaitre(lignes) {
-    var lgTitres = -1, titres = [];
+    var C = champs(), lgTitres = -1, titres = [];
     for (var i = 0; i < Math.min(10, lignes.length) && lgTitres < 0; i++) {
       var t = lignes[i].map(sansAccents), n = 0;
-      t.forEach(function (x) { if (x && RECONNAISSANCE.some(function (r) { return r[1].test(x); })) n++; });
+      t.forEach(function (x) { if (x && C.regles.some(function (r) { return r[1].test(x); })) n++; });
       if (n >= 2) { lgTitres = i; titres = lignes[i].map(enTexte); }
     }
-    var map = [-1, -1, -1, -1, -1, -1, -1, -1];
+    var map = C.cols.map(function () { return -1; });
     if (lgTitres >= 0) {
       var prises = {};
-      titres.forEach(function (x, j) { if (sansAccents(x) === 'id') prises[j] = 1; }); // colonne ID exportée de l'appli
-      RECONNAISSANCE.forEach(function (r) {
-        for (var j = 0; j < titres.length; j++) if (!prises[j] && r[1].test(sansAccents(titres[j]))) { map[r[0]] = j; prises[j] = 1; break; }
+      if (S.impSorte !== 'maj') titres.forEach(function (x, j) { if (sansAccents(x) === 'id') prises[j] = 1; }); // colonne ID exportée de l'appli
+      C.regles.forEach(function (r) {
+        for (var j = 0; j < titres.length; j++) {
+          var x = sansAccents(titres[j]);
+          if (!prises[j] && r[1].test(x) && !(r[2] && r[2].test(x))) { map[r[0]] = j; prises[j] = 1; break; }
+        }
       });
+    } else if (S.impSorte === 'maj') { // mise à jour sans titres : on laisse choisir les colonnes
+      var lg = Math.max.apply(null, lignes.slice(0, 20).map(function (l) { return l.length; }).concat([0]));
+      titres = []; for (var k = 0; k < lg; k++) titres.push('Colonne ' + String.fromCharCode(65 + (k % 26)) + (k >= 26 ? Math.floor(k / 26) : ''));
     } else { // pas de titres : l'ordre de l'appli (une colonne ID en tête est sautée)
       var dec = lignes.length && /^[A-Z]{1,6}-\d+$/i.test(enTexte(lignes[0][0])) ? 1 : 0;
       map = map.map(function (x, k) { return k + dec; });
@@ -1157,7 +1366,8 @@ textarea.field { min-height: 96px; resize: vertical; }
   function lignesImport() {
     var F = S.impFichier; if (!F) return [];
     var src = F.feuilles[F.feuille].lignes.slice(F.lgTitres + 1);
-    return src.map(function (l) { return F.map.map(function (j) { return j >= 0 ? enTexte(l[j]) : ''; }); })
+    var maj = S.impSorte === 'maj';
+    return src.map(function (l) { return F.map.map(function (j, k) { return j < 0 ? '' : maj && k === 7 ? lireDate(l[j]) : enTexte(l[j]); }); })
       .filter(function (r) { return r.some(function (x) { return x; }); });
   }
 
@@ -1167,18 +1377,20 @@ textarea.field { min-height: 96px; resize: vertical; }
     S.impFichier = null; S.importRows = [];
     bg.innerHTML = '<div class="sheet wide"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
       '<h3>📥 Importer des clients</h3><button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="impClose">Fermer</button></div>' +
+      '<div class="seg two" id="impSorte" style="margin-top:6px"><button data-s="nouveaux">➕ Nouveaux clients</button><button data-s="maj">✏️ Mettre à jour des clients</button></div>' +
+      '<p class="sub" id="impSorteAide" style="margin:8px 0 0"></p>' +
       '<label class="drop" id="impDrop"><input type="file" id="impFile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" hidden>' +
       '<span class="drop-ic">📂</span><b>Choisis ton fichier Excel ou CSV</b><span class="drop-sub">ou glisse-le ici. Les colonnes sont reconnues toutes seules.</span></label>' +
       '<div id="impFichier"></div>' +
-      '<label class="lbl" for="impMode">Attribuer les clients à</label>' +
+      '<div id="impModeBox"><label class="lbl" for="impMode">Attribuer les clients à</label>' +
       '<select id="impMode" class="field"><option value="aucun">📦 La réserve : à distribuer ensuite par listes (recommandé)</option>' +
       '<option value="colonne">L\'agent indiqué dans la colonne Agent</option>' +
       '<option value="repartir">Répartir à tour de rôle entre les agents' + (ag.length ? ' (' + ag.length + ')' : '') + '</option>' +
-      ag.map(function (a) { return '<option value="agent:' + esc(a) + '">Tous à ' + esc(a) + '</option>'; }).join('') + '</select>' +
+      ag.map(function (a) { return '<option value="agent:' + esc(a) + '">Tous à ' + esc(a) + '</option>'; }).join('') + '</select></div>' +
       '<div id="impApercu"></div>' +
       '<button class="btn" id="impGo" disabled>Importer</button>' +
       '<button class="link" id="impColler" type="button">Ou coller des lignes copiées depuis Excel ›</button>' +
-      '<div id="impCollerBox" class="hidden"><p class="sub" style="margin:6px 0 0">Colonnes dans cet ordre :</p><div class="cols-hint">' +
+      '<div id="impCollerBox" class="hidden"><p class="sub" style="margin:6px 0 0" id="impCollerAide">Colonnes dans cet ordre :</p><div class="cols-hint" id="impCollerCols">' +
       COLS_IMPORT.map(function (c, i) { return '<span>' + (i + 1) + '. ' + c + '</span>'; }).join('') + '</div>' +
       '<textarea id="impTxt" class="field" style="min-height:120px;font-size:14px" placeholder="Colle tes lignes ici"></textarea></div></div>';
     bg.classList.remove('hidden');
@@ -1196,6 +1408,21 @@ textarea.field { min-height: 96px; resize: vertical; }
     };
     $('impMode').onchange = function () { if (S.importRows && S.importRows.length) apercuImport(); };
     $('impGo').onclick = lancerImport;
+    $('impSorte').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) sorteImport(b.getAttribute('data-s')); };
+    sorteImport(S.impSorte);
+  }
+  /** « Nouveaux clients » (ajoutés à la base) ou « Mettre à jour » (clients déjà en base, retrouvés par ID, téléphone, e-mail, entreprise ou contact). */
+  function sorteImport(x) {
+    S.impSorte = x === 'maj' ? 'maj' : 'nouveaux';
+    var maj = S.impSorte === 'maj';
+    Array.prototype.forEach.call($('impSorte').children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === S.impSorte); });
+    $('impSorteAide').innerHTML = maj
+      ? 'Pour corriger des clients <b>déjà dans l\'appli</b> (par exemple un export HubSpot) : étape ou statut, prochaine action et sa date, potentiel, agent. Chaque ligne est rattachée à son client par l\'ID, le téléphone, l\'e-mail, l\'entreprise ou le contact. Rien n\'est ajouté.'
+      : 'Pour ajouter de <b>nouveaux clients</b>. Ceux qui sont déjà dans la base (même téléphone ou même entreprise) sont ignorés.';
+    $('impModeBox').classList.toggle('hidden', maj);
+    $('impCollerAide').textContent = maj ? 'Copie aussi la ligne de titres : les colonnes seront reconnues.' : 'Colonnes dans cet ordre :';
+    $('impCollerCols').classList.toggle('hidden', maj);
+    if (S.impFichier && S.impFichier.feuilles) choisirFeuille(S.impFichier.feuille || 0);
   }
   function chargerFichier(f) {
     if (f.size > 40 * 1024 * 1024) { toast('Fichier trop gros (40 Mo maximum).', true); return; }
@@ -1223,14 +1450,24 @@ textarea.field { min-height: 96px; resize: vertical; }
       '<div class="m">' + n.toLocaleString('fr-FR') + ' ligne' + (n > 1 ? 's' : '') + (F.lgTitres >= 0 ? ' · titres trouvés ligne ' + (F.lgTitres + 1) : ' · pas de ligne de titres') + '</div></div>' +
       (F.feuilles.length > 1 ? '<select id="impFeuille" class="field" style="width:auto">' + F.feuilles.map(function (x, i) { return '<option value="' + i + '"' + (i === F.feuille ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
       '<div class="k-label" style="margin-top:10px">Colonnes reconnues : corrige si besoin</div><div class="map-grid">' +
-      COLS_IMPORT.map(function (c, k) { return '<label class="map-f' + (F.map[k] < 0 && k === 0 ? ' manque' : '') + '"><span>' + c + (k === 0 ? ' *' : '') + '</span><select class="field" data-map="' + k + '">' + opts(F.map[k]) + '</select></label>'; }).join('') +
-      '</div>' + (F.map[0] < 0 ? '<div class="alerts">Choisis la colonne qui contient le nom de l\'entreprise : elle est obligatoire.</div>' : '') + '</div>';
+      (S.impSorte === 'maj'
+        ? COLS_MAJ.map(function (c, k) { return (k === 0 ? '<div class="map-t">Pour retrouver le client</div>' : k === 5 ? '<div class="map-t">Ce qui change</div>' : '') + '<label class="map-f"><span>' + c + '</span><select class="field" data-map="' + k + '">' + opts(F.map[k]) + '</select></label>'; }).join('')
+        : COLS_IMPORT.map(function (c, k) { return '<label class="map-f' + (F.map[k] < 0 && k === 0 ? ' manque' : '') + '"><span>' + c + (k === 0 ? ' *' : '') + '</span><select class="field" data-map="' + k + '">' + opts(F.map[k]) + '</select></label>'; }).join('')) +
+      '</div>' + (S.impSorte === 'maj' ? (manqueMaj() ? '<div class="alerts">' + manqueMaj() + '</div>' : '')
+        : F.map[0] < 0 ? '<div class="alerts">Choisis la colonne qui contient le nom de l\'entreprise : elle est obligatoire.</div>' : '') + '</div>';
     if ($('impFeuille')) $('impFeuille').onchange = function () { choisirFeuille(+this.value); };
     Array.prototype.forEach.call($('impFichier').querySelectorAll('[data-map]'), function (sel) {
       sel.onchange = function () { F.map[+sel.getAttribute('data-map')] = +sel.value; afficherFichier(); apercuImport(); };
     });
   }
+  function manqueMaj() {
+    var F = S.impFichier; if (!F) return '';
+    if (!F.map.slice(0, 5).some(function (j) { return j >= 0; })) return 'Choisis au moins une colonne pour retrouver le client : ID, entreprise, contact, téléphone ou e-mail.';
+    if (!F.map.slice(5).some(function (j) { return j >= 0; })) return 'Choisis au moins une colonne à mettre à jour : étape, prochaine action, date, potentiel ou agent.';
+    return '';
+  }
   function apercuImport() {
+    if (S.impSorte === 'maj') return apercuMaj();
     var rows = S.impFichier && S.impFichier.map[0] >= 0 ? lignesImport() : [];
     S.importRows = rows;
     clearTimeout(S.ti);
@@ -1271,7 +1508,75 @@ textarea.field { min-height: 96px; resize: vertical; }
     $('impGo').disabled = r.ok === 0;
     $('impGo').textContent = r.ok ? 'Importer ' + nf(r.ok) + ' client' + (r.ok > 1 ? 's' : '') : 'Rien à importer';
   }
+  function apercuMaj() {
+    var rows = S.impFichier && !manqueMaj() ? lignesImport() : [];
+    S.importRows = rows;
+    clearTimeout(S.ti);
+    if (!rows.length) { $('impApercu').innerHTML = ''; $('impGo').disabled = true; $('impGo').textContent = 'Mettre à jour'; return; }
+    $('impGo').disabled = true; $('impGo').textContent = 'Recherche des clients…';
+    $('impApercu').innerHTML = '<div class="loading" style="padding:14px"><div class="spin"></div>Recherche des clients dans la base…</div>';
+    S.ti = setTimeout(function () {
+      var envoi = rows;
+      api('majClients', S.token, rows.slice(0, 5000), false).then(function (r) { if (S.importRows === envoi) afficherApercuMaj(rows, r); }).catch(erreur);
+    }, 400);
+  }
+  function afficherApercuMaj(rows, r) {
+    var nf = function (v) { return Number(v || 0).toLocaleString('fr-FR'); };
+    var ch = r.champs, details = [['Étape', ch.etape], ['Prochaine action', ch.action], ['Date', ch.date], ['Potentiel', ch.temperature], ['Agent', ch.agent]]
+      .filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' : ' + nf(x[1]); }).join(' · ');
+    var avert = [];
+    if (r.dateAuto) avert.push('🕒 ' + nf(r.dateAuto) + ' client(s) en discussion sans date : ils apparaîtront dans « À relancer » dès aujourd\'hui.');
+    if (r.statutsInconnus.length) avert.push('⚠️ Statuts pas reconnus (étape non changée) : ' + r.statutsInconnus.map(function (x) { return '« ' + esc(x.valeur) + ' » (' + nf(x.n) + ')'; }).join(', ') + '.');
+    if (r.agentsInconnus.length) avert.push('⚠️ Noms pas trouvés dans l\'équipe (agent non changé) : ' + r.agentsInconnus.map(function (x) { return '« ' + esc(x.valeur) + ' » (' + nf(x.n) + ')'; }).join(', ') + '.');
+    if (r.sansAgent) avert.push('👤 ' + nf(r.sansAgent) + ' client(s) en cours n\'auront pas d\'agent : ils ne seront dans la liste de personne. Ajoute une colonne Agent, ou attribue-les ensuite (onglet Clients › ☑ Sélectionner).');
+    if (r.datesIllisibles) avert.push('⚠️ ' + nf(r.datesIllisibles) + ' date(s) illisible(s) : date non changée.');
+    if (r.doublesLignes) avert.push('ℹ️ ' + nf(r.doublesLignes) + ' ligne(s) en plus pour un même client : la dernière ligne l\'emporte.');
+    if (r.introuvables) avert.push('🔎 Pas trouvés dans la base : ' + esc(r.exIntrouvables.join(' ; ')) + (r.introuvables > r.exIntrouvables.length ? '…' : ''));
+    if (r.ambigus) avert.push('❓ Plusieurs clients possibles (non changés) : ' + esc(r.exAmbigus.join(' ; ')) + (r.ambigus > r.exAmbigus.length ? '…' : ''));
+    $('impApercu').innerHTML = '<div class="imp-stats"><div class="stat ok"><b>' + nf(r.trouves) + '</b><span>à mettre à jour</span></div>' +
+      '<div class="stat warn"><b>' + nf(r.sansChangement) + '</b><span>déjà à jour</span></div>' +
+      '<div class="stat bad"><b>' + nf(r.introuvables + r.ambigus) + '</b><span>pas trouvés</span></div></div>' +
+      (details ? '<div class="note-imp">Changements : ' + details + '</div>' : '') +
+      (avert.length ? '<div class="maj-av">' + avert.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>' : '') +
+      (r.exemples.length ? '<div class="k-label">Exemples</div><div class="ptable-wrap"><table class="ptable"><thead><tr><th>Client</th><th>Changements</th></tr></thead><tbody>' +
+        r.exemples.map(function (x) { return '<tr><td>' + esc(x.entreprise) + ' <span class="m">' + esc(x.id) + '</span></td><td>' + esc(x.changes) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      (rows.length > 5000 ? '<div class="note-imp">Aperçu calculé sur les 5 000 premières lignes ; les ' + nf(rows.length) + ' lignes seront traitées.</div>' : '');
+    var gros = rows.length > 5000;
+    $('impGo').disabled = !r.trouves && !gros;
+    $('impGo').textContent = gros ? 'Mettre à jour (' + nf(rows.length) + ' lignes)' : r.trouves ? 'Mettre à jour ' + nf(r.trouves) + ' client' + (r.trouves > 1 ? 's' : '') : 'Rien à mettre à jour';
+  }
+  function lancerMaj() {
+    var rows = S.importRows.slice(), b = $('impGo'), total = rows.length, bilan = { ecrits: 0, introuvables: 0, ambigus: 0 };
+    b.disabled = true; $('impFile').disabled = true;
+    var paquet = function (i) {
+      if (i >= total) return Promise.resolve();
+      var pct = Math.round(i / total * 100);
+      $('impApercu').innerHTML = '<div class="prog"><div class="prog-h"><b>Mise à jour en cours…</b><span>' + i.toLocaleString('fr-FR') + ' / ' + total.toLocaleString('fr-FR') + ' lignes</span></div>' +
+        '<div class="bar"><span style="width:' + pct + '%"></span></div><div class="m">Ne ferme pas cette fenêtre.</div></div>';
+      b.textContent = 'Mise à jour… ' + pct + ' %';
+      return api('majClients', S.token, rows.slice(i, i + IMP_PAQUET), true).then(function (r) {
+        bilan.ecrits += r.ecrits || 0; bilan.introuvables += r.introuvables; bilan.ambigus += r.ambigus;
+        return paquet(i + IMP_PAQUET);
+      }).catch(function (e) { e.fait = i; throw e; });
+    };
+    paquet(0).then(function () {
+      var nf = function (v) { return v.toLocaleString('fr-FR'); };
+      $('impApercu').innerHTML = '<div class="done-box"><b>✅ ' + nf(bilan.ecrits) + ' client(s) mis à jour</b>' +
+        '<div>Chaque changement est noté dans l\'historique du client.</div>' +
+        (bilan.introuvables + bilan.ambigus ? '<div style="margin-top:6px">Pas trouvés ou ambigus (non changés) : ' + nf(bilan.introuvables + bilan.ambigus) + '</div>' : '') + '</div>';
+      S.importRows = []; S.impFichier = null; $('impFichier').innerHTML = ''; $('impFile').disabled = false; $('impFile').value = '';
+      b.textContent = 'Terminé';
+      Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; });
+      charger();
+    }).catch(function (e) {
+      $('impApercu').innerHTML = '<div class="done-box" style="background:#fdeceb"><b>⚠️ Mise à jour interrompue</b><div>' + bilan.ecrits.toLocaleString('fr-FR') + ' client(s) déjà mis à jour avant l\'arrêt.</div>' +
+        '<div style="margin-top:6px">Relance avec le même fichier : les clients déjà à jour seront simplement comptés « déjà à jour ».</div></div>';
+      b.disabled = false; b.textContent = 'Relancer la mise à jour'; $('impFile').disabled = false; erreur(e);
+      if (bilan.ecrits) charger();
+    });
+  }
   function lancerImport() {
+    if (S.impSorte === 'maj') return lancerMaj();
     var rows = S.importRows.slice(), mode = $('impMode').value, b = $('impGo'), total = rows.length;
     var bilan = { importes: 0, doublons: 0, ignorees: 0, premier: '', dernier: '', reserve: mode === 'aucun', exemples: [] };
     b.disabled = true; $('impFile').disabled = true;
