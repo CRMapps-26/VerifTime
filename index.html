@@ -11,7 +11,7 @@
 <title>Prospection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Appli mobile d'abord : une colonne, gros boutons, barre d'onglets en bas. */
 :root {
@@ -23,6 +23,9 @@
   --brand: #0f6e5f;
   --brand-2: #0b5247;
   --brand-soft: #dff2ec;
+  --brand-3: #083932;          /* plus foncé : fond de connexion */
+  --brand-clair: #6fa89f;      /* plus clair : barres */
+  --cta-ombre: rgba(15,110,95,.32);
   --cta: var(--brand);          /* boutons d'action : couleur d'accent du projet */
   --hot: #e2620f;
   --hot-soft: #ffe8d6;
@@ -45,7 +48,7 @@ button { cursor: pointer; }
 .hidden { display: none !important; }
 
 /* ── Connexion ── */
-#login { min-height: 100%; display: grid; place-items: center; padding: 24px 18px; background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 60%, color-mix(in srgb, var(--brand-2) 70%, #000) 100%); }
+#login { min-height: 100%; display: grid; place-items: center; padding: 24px 18px; background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 60%, var(--brand-3) 100%); }
 .login-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 22px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
 .logo-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 20px; }
@@ -75,7 +78,7 @@ nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background
 nav.tabs button { border: 0; background: none; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; }
 nav.tabs button .ic { font-size: 22px; line-height: 1; }
 nav.tabs button.on { color: var(--brand); }
-nav.tabs button.plus .ic { width: 52px; height: 52px; margin-top: -24px; border-radius: 50%; background: var(--cta); color: #fff; display: grid; place-items: center; font-size: 30px; box-shadow: 0 8px 18px color-mix(in srgb, var(--cta) 35%, transparent); }
+nav.tabs button.plus .ic { width: 52px; height: 52px; margin-top: -24px; border-radius: 50%; background: var(--cta); color: #fff; display: grid; place-items: center; font-size: 30px; box-shadow: 0 8px 18px var(--cta-ombre); }
 
 /* ── Ma journée ── */
 .hello { font-size: 22px; font-weight: 800; margin: 4px 2px 2px; }
@@ -138,12 +141,12 @@ textarea.field { min-height: 96px; resize: vertical; }
 .quick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
 .quick .chip { white-space: nowrap; min-height: 42px; padding: 8px 12px; font-size: 14px; }
 .save { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); margin-top: 16px; }
-.save .btn { box-shadow: 0 10px 22px color-mix(in srgb, var(--cta) 30%, transparent); }
+.save .btn { box-shadow: 0 10px 22px var(--cta-ombre); }
 
 /* ── Clients ── */
 .filters { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
 .filters .chip { min-height: 38px; padding: 7px 12px; font-size: 14px; white-space: nowrap; }
-.sheet-bg { position: fixed; inset: 0; background: rgba(15,34,51,.45); z-index: 20; display: flex; align-items: flex-end; }
+.sheet-bg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15,34,51,.45); z-index: 20; display: flex; align-items: flex-end; }
 .sheet { background: #fff; width: 100%; max-width: 640px; margin: 0 auto; border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 88%; overflow-y: auto; }
 .sheet h3 { margin: 4px 0 2px; font-size: 21px; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; margin: 12px 0; }
@@ -174,7 +177,7 @@ textarea.field { min-height: 96px; resize: vertical; }
 .funnel { display: grid; gap: 8px; }
 .f-row { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 14px; }
 .f-row .f-top { display: flex; justify-content: space-between; font-weight: 700; }
-.f-bar { height: 12px; border-radius: 99px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #fff)); }
+.f-bar { height: 12px; border-radius: 99px; background: linear-gradient(90deg, var(--brand), var(--brand-clair)); }
 .split { display: flex; height: 16px; border-radius: 99px; overflow: hidden; margin: 8px 0; background: #e8eef1; }
 .split .h { background: var(--hot); } .split .c { background: var(--cold); }
 .legend { display: flex; gap: 14px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
@@ -189,6 +192,13 @@ textarea.field { min-height: 96px; resize: vertical; }
 /* ── Divers ── */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; z-index: 30; max-width: 92%; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
 .toast.bad { background: var(--bad); }
+.etat { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 4; margin: 0; padding: 8px 18px; font-size: 13.5px; font-weight: 700; background: #fff5dc; color: #7a5300; border-bottom: 1px solid #f1dfae; display: flex; align-items: center; gap: 10px; }
+.etat.off { background: var(--bad-soft); color: #8a2a1d; border-color: #f3c9c1; }
+.lg-lent { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #7a5300; }
+.etat .mini-spin, .lg-lent .mini-spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: r .8s linear infinite; flex: none; }
+.etat button { margin-left: auto; border: 0; background: rgba(0,0,0,.08); color: inherit; border-radius: 8px; padding: 4px 10px; font-weight: 800; }
+.maj-l { color: var(--muted); font-weight: 600; }
+.icon-btn.tourne { animation: r .9s linear infinite; }
 .loading { display: grid; place-items: center; padding: 40px; color: var(--muted); font-weight: 700; }
 .spin { width: 30px; height: 30px; border: 4px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; animation: r 0.8s linear infinite; margin-bottom: 10px; }
 @keyframes r { to { transform: rotate(360deg); } }
@@ -357,6 +367,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     <input id="lgPin" class="field pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
     <button id="lgBtn" class="btn">Entrer</button>
     <div id="lgErr" class="err" role="alert"></div>
+    <div id="lgLent" class="lg-lent hidden" role="status"><span class="mini-spin"></span>Connexion lente, on patiente…</div>
   </div>
 </section>
 
@@ -368,6 +379,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     <button class="icon-btn" id="btnRefresh" aria-label="Actualiser">↻</button>
     <button class="icon-btn" id="btnOut">Sortir</button>
   </header>
+  <div id="etat" class="etat hidden" role="status"></div>
   <nav class="tabs" id="tabs">
     <button data-v="jour" class="on"><span class="ic">🏠</span>Ma journée</button>
     <button data-v="saisir" class="plus"><span class="ic">＋</span>Saisir</button>
@@ -497,18 +509,48 @@ textarea.field { min-height: 96px; resize: vertical; }
   // sans les cookies Google du navigateur, ce qui évite le blocage « Impossible d'ouvrir le fichier ».
   var DANS_GOOGLE = !!(window.google && google.script && google.script.run);
   var API_URL = String(window.API_URL || '').trim();
+  // Lectures : on peut les relancer sans risque si la connexion coupe ou traîne. Les écritures, jamais (pas de doublon).
+  var LECTURES = { listeEquipe: 1, accueil: 1, fiche: 1, chercherClients: 1, tableau: 1, analyserImport: 1, listes: 1, reglages: 1 };
+  var DELAI_LECTURE = 45000, ALERTE_LENT = 8000;
   function api(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
-    if (DANS_GOOGLE) return new Promise(function (ok, ko) {
+    if (DANS_GOOGLE) return suivre(new Promise(function (ok, ko) {
       var r = google.script.run.withSuccessHandler(ok).withFailureHandler(ko);
       r[fn].apply(r, args);
-    });
+    }));
     if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(API_URL)) return Promise.reject(new Error('Page mal configurée : colle le lien /exec du serveur dans le fichier config.js.'));
-    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      credentials: 'omit', redirect: 'follow', cache: 'no-store' })
-      .catch(function () { throw new Error('Pas de connexion internet, ou serveur injoignable. Réessaie dans un instant.'); })
-      .then(function (r) { if (!r.ok) throw new Error('Serveur injoignable (erreur ' + r.status + '). Réessaie dans un instant.'); return r.json(); })
+    var lecture = !!LECTURES[fn];
+    function essai(n) {
+      return appel(fn, args, lecture ? DELAI_LECTURE : 0).catch(function (e) {
+        if (lecture && n < 2 && (e.code === 'LENT' || e.code === 'RESEAU')) return pause(1500).then(function () { return essai(n + 1); });
+        throw e;
+      });
+    }
+    return suivre(essai(1));
+  }
+  function appel(fn, args, delai) {
+    var ctrl = window.AbortController ? new AbortController() : null, minuteur = null;
+    var requete = fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .catch(function () { throw err('RESEAU', 'Pas de connexion internet, ou serveur injoignable. Réessaie dans un instant.'); })
+      .then(function (r) { if (!r.ok) throw err('RESEAU', 'Serveur injoignable (erreur ' + r.status + '). Réessaie dans un instant.'); return r.json(); })
       .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Erreur du serveur.'); return j.data; });
+    if (!delai) return requete;
+    var limite = new Promise(function (ok, ko) {
+      minuteur = setTimeout(function () { if (ctrl) ctrl.abort(); ko(err('LENT', 'La connexion est trop lente. Réessaie dans un instant.')); }, delai);
+    });
+    return Promise.race([requete, limite]).then(function (v) { clearTimeout(minuteur); return v; }, function (e) { clearTimeout(minuteur); throw e; });
+  }
+  function err(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  function pause(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  // Bandeau « connexion lente » tant qu'une demande dure plus de 8 secondes
+  var enCours = 0, lents = 0;
+  function suivre(p) {
+    enCours++; var lent = false;
+    var t = setTimeout(function () { lent = true; lents++; bandeau(); }, ALERTE_LENT);
+    function fin() { enCours--; clearTimeout(t); if (lent) lents--; bandeau(); }
+    bandeau();
+    return p.then(function (v) { fin(); return v; }, function (e) { fin(); throw e; });
   }
   var NS = DANS_GOOGLE ? '' : ':' + API_URL.replace(/[^A-Za-z0-9]/g, '').slice(-16); // sessions séparées par projet
   var store = {
@@ -534,16 +576,26 @@ textarea.field { min-height: 96px; resize: vertical; }
   }
 
   // ───────── Connexion ─────────
-  api('listeEquipe').then(function (r) {
+  // L'équipe est gardée sur le téléphone : l'écran de connexion s'affiche tout de suite, puis se met à jour.
+  function lire(k) { try { return JSON.parse(store.get(k) || 'null'); } catch (e) { return null; } }
+  function afficherEquipe(r) {
     var noms = r.noms || r;
     if (r.appli) { $('lgApp').textContent = r.appli; $('lgMark').textContent = r.appli.charAt(0).toUpperCase(); document.title = r.appli; }
     couleurs(r.couleurs);
+    var choisi = $('lgNom').value || store.get('cp_nom');
     $('lgNom').innerHTML = '<option value="">Choisis ton nom</option>' + noms.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
-    var dernier = store.get('cp_nom'); if (dernier) $('lgNom').value = dernier;
-  }).catch(erreur);
+    if (choisi) $('lgNom').value = choisi;
+  }
+  function chargerEquipe() {
+    var gardee = lire('cp_equipe');
+    if (gardee) afficherEquipe(gardee);
+    api('listeEquipe').then(function (r) { store.set('cp_equipe', JSON.stringify(r)); afficherEquipe(r); $('lgErr').textContent = ''; })
+      .catch(function (e) { if (!gardee) $('lgNom').innerHTML = '<option value="">Connexion impossible : touche Entrer pour réessayer</option>'; $('lgErr').textContent = ((e && e.message) || '').replace(/^Error:\s*/, ''); });
+  }
 
   $('lgBtn').onclick = function () {
     var nom = $('lgNom').value, pin = $('lgPin').value;
+    if (!nom && !$('lgNom').options[1]) { $('lgErr').textContent = 'Chargement de l\'équipe…'; chargerEquipe(); return; }
     if (!nom || !pin) { $('lgErr').textContent = 'Choisis ton nom et tape ton code.'; return; }
     $('lgBtn').disabled = true; $('lgErr').textContent = '';
     api('connexion', nom, pin).then(function (s) {
@@ -556,31 +608,77 @@ textarea.field { min-height: 96px; resize: vertical; }
 
   function sortir() {
     if (S.token) api('deconnexion', S.token).catch(function () {});
-    S.token = null; store.del('cp_token');
+    S.token = null; S.data = null; S.cCache = {}; S.cAvance = false; store.del('cp_token'); store.del('cp_accueil'); store.del('cp_clients');
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    chargerEquipe();
   }
   $('btnOut').onclick = sortir;
 
+  // « Ma journée » est gardée sur le téléphone : l'appli s'ouvre tout de suite avec les dernières données,
+  // puis les remplace par les données à jour dès que le serveur répond.
+  var maj = { cours: false, echec: false, depuis: 0 };
   function demarrer() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-    $('kpis').innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spin"></div>Chargement…</div>';
+    var gc = lire('cp_clients');
+    if (gc && gc.tok === cle(S.token) && gc.c) { S.cCache = gc.c; Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; }); } // affichées tout de suite, puis redemandées
+    var g = lire('cp_accueil');
+    if (g && g.tok === cle(S.token) && g.d) { maj.depuis = g.t; appliquer(g.d, true); }
+    else $('kpis').innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spin"></div>Chargement…</div>';
     charger();
   }
-  function charger() { return api('accueil', S.token).then(appliquer).catch(erreur); }
+  function cle(t) { return String(t || '').slice(-12); }
+  function charger() {
+    maj.cours = true; maj.echec = false; bandeau();
+    return api('accueil', S.token).then(function (d) { maj.cours = false; appliquer(d); })
+      .catch(function (e) {
+        maj.cours = false; maj.echec = S.data && e && (e.code === 'RESEAU' || e.code === 'LENT') ? e.code : false; bandeau();
+        if (!maj.echec) erreur(e);
+      });
+  }
+  function bandeau() {
+    var b = $('etat'); if (!b || !maj) return;
+    var h = '', off = false;
+    if (maj.echec) { off = true; h = (maj.echec === 'LENT' ? '🐢 Connexion trop lente' : '📴 Pas de connexion') + ' : données ' + quandLisible(maj.depuis) + '<button id="etatRe">Réessayer</button>'; }
+    else if (lents) h = '<span class="mini-spin"></span>Connexion lente, on patiente…';
+    else if (maj.cours && S.data) h = '<span class="mini-spin"></span>Mise à jour…';
+    b.innerHTML = h; b.classList.toggle('hidden', !h || $('app').classList.contains('hidden')); b.classList.toggle('off', off);
+    if (h) b.style.top = document.querySelector('header.top').offsetHeight + 'px'; // collé sous l'en-tête, quelle que soit sa hauteur
+    $('btnRefresh').classList.toggle('tourne', maj.cours);
+    if ($('etatRe')) $('etatRe').onclick = function () { charger(); };
+    $('lgLent').classList.toggle('hidden', !lents || $('login').classList.contains('hidden'));
+  }
+  function quandLisible(t) {
+    if (!t) return 'de la dernière fois';
+    var d = new Date(t), auj = new Date(), deux = function (n) { return (n < 10 ? '0' : '') + n; };
+    var h = deux(d.getHours()) + ':' + deux(d.getMinutes());
+    return d.toDateString() === auj.toDateString() ? 'd\'aujourd\'hui à ' + h : 'du ' + deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + ' à ' + h;
+  }
   $('btnRefresh').onclick = function () { charger().then(function () { if (!$('v-equipe').classList.contains('hidden')) chargerTableau(); }); };
 
   /** Couleurs du projet (bloc PROJET du serveur) : principale, accent pour les boutons d'action. */
   function couleurs(c) {
     if (!c || !/^#[0-9a-f]{6}$/i.test(c.principale || '')) return;
     var st = document.documentElement.style;
+    var cta = /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : c.principale, fonce = melange(c.principale, '#000000', 0.75);
     st.setProperty('--brand', c.principale);
-    st.setProperty('--brand-2', 'color-mix(in srgb, ' + c.principale + ' 75%, #000)');
-    st.setProperty('--brand-soft', 'color-mix(in srgb, ' + c.principale + ' 13%, #fff)');
-    st.setProperty('--cta', /^#[0-9a-f]{6}$/i.test(c.accent || '') ? c.accent : c.principale);
+    st.setProperty('--brand-2', fonce);
+    st.setProperty('--brand-3', melange(fonce, '#000000', 0.7));
+    st.setProperty('--brand-soft', melange(c.principale, '#ffffff', 0.13));
+    st.setProperty('--brand-clair', melange(c.principale, '#ffffff', 0.6));
+    st.setProperty('--cta', cta);
+    st.setProperty('--cta-ombre', 'rgba(' + rvb(cta).join(',') + ',.32)');
     var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = c.principale;
   }
-  function appliquer(d) {
+  /** Mélange de deux couleurs #rrggbb (part = proportion de la première) : calculé ici pour les anciens téléphones. */
+  function rvb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function melange(a, b, part) {
+    var x = rvb(a), y = rvb(b);
+    return '#' + x.map(function (v, i) { var n = Math.round(v * part + y[i] * (1 - part)); return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+  }
+  function appliquer(d, garde) {
     S.data = d;
+    if (!garde) { maj.depuis = Date.now(); maj.echec = false; store.set('cp_accueil', JSON.stringify({ tok: cle(S.token), t: maj.depuis, d: d })); }
+    bandeau();
     couleurs(d.couleurs);
     $('whoName').textContent = d.nom; $('whoDate').textContent = d.date;
     $('avatar').textContent = (d.nom || '?').trim().charAt(0).toUpperCase();
@@ -588,6 +686,11 @@ textarea.field { min-height: 96px; resize: vertical; }
     $('tabEquipe').classList.toggle('hidden', d.role === 'Agent');
     $('btnReglages').textContent = d.role === 'Direction' ? '👥 Équipe & objectifs' : '🎯 Objectifs';
     rendreJour(d); preparerSaisie(); remplirPourQui(); rendreClients();
+    if (!garde) Object.keys(S.cCache).forEach(function (k) { S.cCache[k]._t = 0; }); // une saisie a pu changer les listes : on les redemandera
+    if (!garde && d.role !== 'Agent' && !S.cAvance) { // onglet Clients prêt d'avance (filtre affiché à l'ouverture de l'onglet)
+      S.cAvance = true; var fo = filtresRole().some(function (x) { return x[0] === S.filtre; }) ? S.filtre : filtresRole()[0][0];
+      listeServeur('', fo, 60).then(function () { if (!$('v-clients').classList.contains('hidden') && !$('cq').value.trim()) rendreClients(); }).catch(function () {});
+    }
   }
 
   // ───────── Onglets ─────────
@@ -826,16 +929,38 @@ textarea.field { min-height: 96px; resize: vertical; }
       }
       return;
     }
-    $('cInfo').textContent = 'Recherche…';
-    api('chercherClients', S.token, q, f, S.cMax).then(function (r) {
-      if (id !== S.cReq) return;
-      memoriser(r.clients);
-      $('cInfo').textContent = r.total.toLocaleString('fr-FR') + ' client' + (r.total > 1 ? 's' : '') + (r.total > r.clients.length ? ' · ' + r.clients.length + ' affichés' : '');
-      $('cList').innerHTML = r.clients.length ? r.clients.map(carteClient).join('') : '<div class="empty">Aucun client dans cette liste.</div>';
-      $('cPlus').classList.toggle('hidden', r.total <= r.clients.length || S.cMax >= 300);
-    }).catch(function (e) { $('cInfo').textContent = ''; erreur(e); });
+    // Direction : la liste déjà reçue s'affiche tout de suite, puis se met à jour dès que le serveur répond.
+    var deja = q ? null : S.cCache[cleListe(f, S.cMax)];
+    if (deja && Date.now() - (deja._t || 0) < 60000) { afficherListe(deja); return; } // reçue il y a moins d'une minute : rien à redemander
+    if (deja) afficherListe(deja, true); else $('cInfo').textContent = 'Recherche…';
+    listeServeur(q, f, S.cMax).then(function (r) { if (id === S.cReq) afficherListe(r); })
+      .catch(function (e) { if (id !== S.cReq) return; if (deja) afficherListe(deja); else { $('cInfo').textContent = ''; erreur(e); } });
   }
-  S.cReq = 0;
+  function afficherListe(r, ancienne) {
+    memoriser(r.clients);
+    $('cInfo').innerHTML = esc(r.total.toLocaleString('fr-FR') + ' client' + (r.total > 1 ? 's' : '') + (r.total > r.clients.length ? ' · ' + r.clients.length + ' affichés' : '')) +
+      (ancienne ? ' <span class="maj-l">· mise à jour…</span>' : '');
+    $('cList').innerHTML = r.clients.length ? r.clients.map(carteClient).join('') : '<div class="empty">Aucun client dans cette liste.</div>';
+    $('cPlus').classList.toggle('hidden', r.total <= r.clients.length || S.cMax >= 300);
+  }
+  // Listes de la direction : gardées sur le téléphone (1re page de chaque filtre) ; une seule demande à la fois par liste.
+  S.cReq = 0; S.cCache = {}; S.cVol = {};
+  function cleListe(f, n) { return f + '|' + n; }
+  function listeServeur(q, f, n) {
+    var k = f + '|' + n + '|' + q;
+    if (!S.cVol[k]) S.cVol[k] = api('chercherClients', S.token, q, f, n).then(function (r) {
+      delete S.cVol[k];
+      if (!q) {
+        r._t = Date.now(); S.cCache[cleListe(f, n)] = r;
+        if (n === 60) { // les premières pages de chaque filtre sont gardées sur le téléphone
+          var garde = {}; Object.keys(S.cCache).forEach(function (x) { if (/\|60$/.test(x)) garde[x] = S.cCache[x]; });
+          store.set('cp_clients', JSON.stringify({ tok: cle(S.token), c: garde }));
+        }
+      }
+      return r;
+    }, function (e) { delete S.cVol[k]; throw e; });
+    return S.cVol[k];
+  }
 
   function ouvrirFiche(id) {
     var bg = $('sheet');
@@ -1451,7 +1576,7 @@ textarea.field { min-height: 96px; resize: vertical; }
   }
 
   // ───────── Démarrage ─────────
-  if (S.token) demarrer();
+  if (S.token) demarrer(); else chargerEquipe();
 })();
 </script>
 </body>
