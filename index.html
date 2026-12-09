@@ -285,6 +285,110 @@ textarea.field { min-height: 96px; resize: vertical; }
 .tag.relais { background: #f1ecff; color: #5b3fb0; }
 .relais-box { background: #f1ecff; border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
 .relais-box .r-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* Planning */
+.pl-bar { display: grid; gap: 10px; margin-top: 12px; }
+.pl-qui { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--muted); font-size: 14px; }
+.pl-qui select { max-width: 320px; }
+.pl-qui span { white-space: nowrap; }
+.pl-nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: center; }
+.pl-nav > button { border: 0; background: var(--bg); border-radius: 10px; height: 44px; font-size: 24px; font-weight: 800; color: var(--ink); }
+.pl-nav b { display: block; font-size: 15.5px; }
+.pl-nav .link { padding: 0; font-size: 13px; }
+.pl-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.pl-legende .lg::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.lg-rdv::before { background: var(--brand); } .lg-att::before { background: #8a6fd6; } .lg-acc::before { background: var(--warn); } .lg-tch::before { background: #e2620f; } .lg-libre::before { background: #d8f0e4; border: 1px dashed var(--ok); }
+.pl-jours { display: grid; gap: 10px; }
+.pl-jour { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; min-width: 0; }
+.pl-jour.auj { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+.pl-jh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin: 2px 2px 4px; }
+.pl-jh b { font-size: 15px; } .pl-jh b::first-letter { text-transform: uppercase; }
+.pl-jh .tag { background: var(--brand); color: #fff; }
+.pl-it { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.pl-it .h { font-weight: 800; font-size: 12.5px; color: var(--brand-2); }
+.pl-it .t { font-weight: 800; overflow-wrap: anywhere; }
+.pl-it .s { color: var(--muted); font-size: 12.5px; }
+.pl-it.att { border-left-color: #8a6fd6; background: #f1ecff; } .pl-it.att .h { color: #5b3fb0; }
+.pl-it.passe { opacity: .65; }
+.pl-it.acc { border-left-color: var(--warn); background: #fff6e0; } .pl-it.acc .h { color: #8a5a00; }
+.pl-it.tache { border-left-color: #e2620f; background: #fff1e6; } .pl-it.tache .h { color: #a8460a; }
+.pl-it.tache.ok { border-left-color: var(--ok); background: #eaf6ef; } .pl-it.tache.ok .h { color: var(--ok); }
+.pl-it.tache.retard { border-left-color: var(--bad); background: var(--bad-soft); } .pl-it.tache.retard .h { color: var(--bad); }
+.pl-libre { display: block; width: 100%; margin-top: 8px; border: 1px dashed var(--ok); background: #f1faf5; color: var(--ok); border-radius: 10px; padding: 7px; font-weight: 800; font-size: 13px; text-align: center; }
+button.pl-libre { cursor: pointer; }
+.pl-rien { color: var(--muted); font-size: 13px; padding: 6px 2px 2px; }
+.pl-retard { background: var(--bad-soft); border: 1px solid #f3c9c1; border-radius: var(--r); padding: 10px 12px; margin-bottom: 10px; }
+.pl-retard b { color: var(--bad); }
+@media (min-width: 900px) {
+  .pl-jours { grid-template-columns: repeat(var(--nbj, 7), minmax(0, 1fr)); align-items: start; }
+  .pl-bar { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .pl-jour { min-height: 160px; }
+}
+/* Créneaux libres */
+.cr-jours { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.cr-jours button { flex: none; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 7px 10px; font-weight: 800; font-size: 14px; text-align: center; min-width: 78px; }
+.cr-jours button small { display: block; font-weight: 700; color: var(--muted); font-size: 12px; }
+.cr-jours button.on { border-color: var(--brand); background: var(--brand-soft); }
+.cr-jours button:disabled { opacity: .4; }
+.cr-heures { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 10px; }
+.cr-heures button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 4px; font-weight: 800; font-size: 15px; }
+.cr-heures button.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+.cr-info { font-size: 13px; color: var(--muted); margin: 6px 2px 8px; }
+/* Blocs de Ma journée */
+.bloc { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 14px 14px; margin: 12px 0 4px; }
+.bloc.orange { background: #fff6e0; border-color: #f1dfae; }
+.bloc h2 { margin-top: 12px; }
+.tch { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.tch .t { font-weight: 800; } .tch .m { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.tch .d { font-size: 14px; margin-top: 6px; }
+.tch-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.tch-btns button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 4px; font-weight: 800; font-size: 13.5px; }
+.tch-btns button.ok { border-color: var(--ok); color: var(--ok); }
+.tch-rap { margin-top: 8px; display: grid; gap: 8px; }
+.tch-rap .btn { margin-top: 0; padding: 12px; font-size: 15px; }
+.st { font-weight: 800; font-size: 12px; border-radius: 999px; padding: 2px 9px; display: inline-block; white-space: nowrap; }
+.st.ok { background: #e3f4ea; color: var(--ok); } .st.partiel { background: #fff2cc; color: #8a5a00; } .st.pasfait { background: var(--bad-soft); color: var(--bad); } .st.afaire { background: var(--bg); color: var(--muted); } .st.retard { background: var(--bad); color: #fff; }
+/* Comptes rendus lisibles */
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.plus-btn { border: 0; background: none; color: var(--brand); font-weight: 800; padding: 4px 0 0; font-size: 13px; }
+.histo-l { display: grid; gap: 8px; max-height: 460px; overflow-y: auto; }
+.h-it { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.h-it .h { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.h-it .r { font-weight: 800; margin: 2px 0; }
+.cr-filtres { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+.cr-filtres .chip { min-height: 38px; padding: 7px 12px; font-size: 14px; white-space: nowrap; }
+.cr-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.cr-top select { max-width: 260px; }
+.cr-groupes { display: grid; gap: 10px; }
+.cr-groupe { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.cr-groupe > summary { list-style: none; cursor: pointer; padding: 12px 14px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+.cr-groupe > summary::-webkit-details-marker { display: none; }
+.cr-groupe > summary::after { content: '▾'; color: var(--muted); margin-left: auto; }
+.cr-groupe[open] > summary::after { content: '▴'; }
+.cr-groupe .cr { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.cr-groupe .cr .h { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.cr-groupe .cr .suite { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.regle { background: #fff6e0; border: 1px solid #f1dfae; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px; }
+.regle label { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; margin-top: 8px; }
+.regle input, .confirm-cl input { width: 22px; height: 22px; flex: none; }
+.confirm-cl { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 14px; font-weight: 700; }
+.d-choix { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-top: 10px; }
+.d-choix .btn { margin: 0; padding: 13px 18px; width: auto; }
+.seg.quatre { grid-template-columns: repeat(4, 1fr); }
+.dispo-j { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dispo-j .jn { display: flex; gap: 8px; align-items: center; font-weight: 800; padding-top: 8px; }
+.dispo-j .jn input { width: 20px; height: 20px; }
+.dispo-pl { display: grid; gap: 6px; }
+.dispo-pl .pl { display: grid; grid-template-columns: 1fr auto 1fr 38px; gap: 6px; align-items: center; }
+.dispo-pl .pl .field { padding: 9px 8px; }
+.dispo-pl .pl button { border: 0; background: var(--bg); border-radius: 8px; height: 38px; font-weight: 800; }
+.dispo-pl .off { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.dispo-pl .link { padding: 2px 0; justify-self: start; }
+.ac-res { display: grid; gap: 6px; margin-top: 6px; }
+.rep-ch { display: grid; gap: 8px; margin-top: 8px; background: var(--bg); border-radius: 12px; padding: 10px; }
+.rep-ch button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 10px; font-weight: 800; text-align: left; }
+.facts-pre { white-space: pre-line; }
+.acts-col { display: grid; gap: 8px; margin-top: 14px; }
+.acts-col .btn, .acts-col .btn-sec { margin: 0; text-align: center; text-decoration: none; }
 .sec-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 2px 6px; }
 .confier { background: var(--bg); border-radius: 12px; padding: 2px 12px 10px; margin-top: 6px; }
 .confier-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
@@ -409,6 +513,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     <button data-v="jour" class="on"><span class="ic">🏠</span>Ma journée</button>
     <button data-v="saisir" class="plus"><span class="ic">＋</span>Saisir</button>
     <button data-v="clients"><span class="ic">👥</span>Clients</button>
+    <button data-v="planning"><span class="ic">📅</span>Planning</button>
     <button data-v="equipe" id="tabEquipe" class="hidden"><span class="ic">📊</span>Équipe</button>
   </nav>
 
@@ -417,8 +522,14 @@ textarea.field { min-height: 96px; resize: vertical; }
     <div id="v-jour">
       <div class="hello" id="hello">Bonjour</div>
       <p class="sub">Tes objectifs et tes relances du jour.</p>
+      <div id="blocRdvC" class="bloc orange hidden"><h2>🗓️ RDV à compléter <span class="count" id="nbRdvC">0</span></h2>
+        <p class="sub" style="margin-top:-4px">Ces RDV sont passés : dis comment ça s'est passé (concluant, reporté, annulé…).</p><div class="list" id="rdvC"></div></div>
       <div id="blocRecus" class="recus hidden"><h2>📥 Relais à accepter <span class="count" id="nbRecus">0</span></h2>
         <p class="sub" style="margin-top:-4px">Un collègue te propose de reprendre ces clients. Ils passent dans ta liste quand tu acceptes.</p><div class="list" id="recus"></div></div>
+      <div id="blocTaches" class="bloc hidden"><h2>✅ Mes tâches <span class="count" id="nbTaches">0</span></h2>
+        <p class="sub" style="margin-top:-4px">Quand c'est fini, dis si c'est fait, fait en partie ou pas fait.</p><div class="list" id="taches"></div></div>
+      <div id="blocSuivi" class="bloc hidden"><h2>📋 Suivi des tâches données</h2>
+        <p class="sub" style="margin-top:-4px">Les tâches en retard et les derniers comptes rendus de ton équipe.</p><div class="list" id="suivi"></div></div>
       <div class="kpis" id="kpis"></div>
       <div class="cols2">
         <div><h2>À relancer <span class="count" id="nbRel">0</span></h2><div class="list" id="relances"></div>
@@ -460,8 +571,11 @@ textarea.field { min-height: 96px; resize: vertical; }
       </div>
 
       <div class="step">
-        <div class="step-title"><span class="n">3</span>Résultat</div>
+        <div class="step-title"><span class="n">3</span><span id="resTitre">Résultat</span></div>
         <div class="chips grid" id="resultats"></div>
+        <div class="regle hidden" id="regle"><b>Règle des 3 relances</b><div id="regleTxt"></div>
+          <label><input type="checkbox" id="refusClair"> Le client a dit clairement qu'il n'est pas intéressé</label>
+          <button class="link" id="regleRelance" type="button">→ Programmer plutôt une relance</button></div>
       </div>
 
       </div>
@@ -474,27 +588,30 @@ textarea.field { min-height: 96px; resize: vertical; }
 
       <div class="step">
         <div class="step-title"><span class="n">5</span>Compte rendu</div>
-        <textarea id="cr" class="field" placeholder="Ce qui s'est dit, en une ou deux phrases."></textarea>
+        <textarea id="cr" class="field" rows="5" placeholder="Ce que le client a dit : ses besoins, ses attentes, ses questions, ce qui a été promis… Sois précis : un collègue reprendra peut-être la suite."></textarea>
+        <div class="cr-info" id="crN">Plus c'est précis, plus la personne qui reprend saura quoi faire.</div>
       </div>
 
       <div class="step" id="nextBox">
         <div class="step-title"><span class="n">6</span><span id="nextTitle">Prochaine action</span></div>
+        <div id="pourBox" class="hidden" style="margin-bottom:12px">
+          <label class="lbl" for="pourQui" id="pourLbl">Qui s'occupe de la suite ?</label>
+          <select id="pourQui" class="field"></select>
+          <p class="aide" id="pourAide">Si c'est quelqu'un d'autre, le client passe dans sa liste avec cette action, et la personne est prévenue par e-mail.</p>
+        </div>
+        <div id="slotBox" class="hidden"><div id="slots"></div><button class="link hidden" id="slotManuel" type="button">Autre horaire (en dehors des disponibilités)</button></div>
         <div class="quick" id="quick"></div>
-        <div class="row2">
+        <div class="row2" id="dateRow">
           <div><label class="lbl" for="dNext">Date</label><input id="dNext" class="field" type="date"></div>
           <div><label class="lbl" for="hNext">Heure</label><input id="hNext" class="field" type="time" step="900"></div>
         </div>
+        <label class="confirm-cl hidden" id="confBox"><input type="checkbox" id="confClient"> Envoyer une confirmation au client par e-mail (si son e-mail est connu)</label>
         <label class="lbl" for="aNext">Quoi ? <span style="color:var(--muted);font-weight:600">(facultatif)</span></label>
         <div class="quick" id="quoi">
           <button class="chip" data-quoi="Rappeler">📞 Rappeler</button><button class="chip" data-quoi="Envoyer un e-mail">✉️ Écrire un e-mail</button>
           <button class="chip" data-quoi="Continuer sur WhatsApp">💬 Suite sur WhatsApp</button><button class="chip" data-quoi="Dossier à déposer">📁 Dossier à déposer</button>
         </div>
         <input id="aNext" class="field" placeholder="Ex. rappeler pour confirmer le RDV" autocomplete="off">
-        <div id="pourBox" class="hidden">
-          <label class="lbl" for="pourQui" id="pourLbl">Qui s'occupe de la suite ?</label>
-          <select id="pourQui" class="field"></select>
-          <p class="aide" id="pourAide">Si c'est quelqu'un d'autre, le client passe dans sa liste avec cette action, et la personne est prévenue par e-mail.</p>
-        </div>
       </div>
 
       </div>
@@ -516,14 +633,31 @@ textarea.field { min-height: 96px; resize: vertical; }
     </div>
 
     <!-- Équipe -->
+    <!-- Planning -->
+    <div id="v-planning" class="hidden">
+      <div class="dash-head">
+        <div><div class="hello">📅 Planning</div><p class="sub" id="plSub">Tes RDV et tes tâches, jour par jour.</p></div>
+        <div class="head-btns"><button class="btn-sec hidden" id="plRdv">＋ Placer un RDV</button><button class="btn-sec" id="plTache">＋ Tâche</button><button class="btn-sec" id="plDispo">⚙️ Mes disponibilités</button></div>
+      </div>
+      <div class="pl-bar">
+        <label class="pl-qui hidden" id="plQuiBox"><span>Planning de</span><select id="plQui" class="field"></select></label>
+        <div class="pl-nav"><button id="plPrec" aria-label="Semaine précédente">‹</button><div><b id="plSem">—</b><button class="link hidden" id="plAuj">Revenir à cette semaine</button></div><button id="plSuiv" aria-label="Semaine suivante">›</button></div>
+      </div>
+      <div class="pl-legende"><span class="lg lg-rdv">RDV</span><span class="lg lg-att">À accepter</span><span class="lg lg-acc">RDV passé à compléter</span><span class="lg lg-tch">Tâche</span><span class="lg lg-libre">Créneaux libres</span></div>
+      <div id="plRetard"></div>
+      <div id="plJours" class="pl-jours"></div>
+    </div>
+
     <div id="v-equipe" class="hidden">
       <div class="dash-head">
         <div><div class="hello">Tableau de bord</div><p class="sub" id="dLib">—</p></div>
         <div class="head-btns"><button class="btn-sec" id="btnListes">📦 Listes</button><button class="btn-sec" id="btnReglages">👥 Équipe & objectifs</button><button class="btn-sec" id="btnImport">📥 Importer des clients</button></div>
       </div>
-      <div class="seg" style="margin-top:12px" id="seg">
-        <button data-p="jour" class="on">Aujourd'hui</button><button data-p="semaine">Semaine</button><button data-p="mois">Mois</button>
+      <div class="seg quatre" style="margin-top:12px" id="seg">
+        <button data-p="jour" class="on">Aujourd'hui</button><button data-p="semaine">Semaine</button><button data-p="mois">Mois</button><button data-p="date">📅 Dates…</button>
       </div>
+      <div class="d-choix hidden" id="dChoix"><div><label class="lbl" for="dDu">Du</label><input id="dDu" class="field" type="date"></div>
+        <div><label class="lbl" for="dAu">Au</label><input id="dAu" class="field" type="date"></div><button class="btn" id="dVoir">Afficher</button></div>
       <div id="dash"></div>
     </div>
   </main>
@@ -731,11 +865,12 @@ textarea.field { min-height: 96px; resize: vertical; }
     aller(b.getAttribute('data-v'));
   });
   function aller(v) {
-    ['jour', 'saisir', 'clients', 'equipe'].forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
+    ['jour', 'saisir', 'clients', 'planning', 'equipe'].forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
     window.scrollTo(0, 0);
     if (v === 'equipe') chargerTableau();
     if (v === 'clients') rendreClients();
+    if (v === 'planning') chargerPlanning();
   }
   window.afficher = aller;
 
@@ -769,6 +904,21 @@ textarea.field { min-height: 96px; resize: vertical; }
   };
   function rendreJour(d) {
     rendreRecus(d);
+    var rc = d.rdvACompleter || [];
+    memoriser(rc);
+    $('blocRdvC').classList.toggle('hidden', !rc.length);
+    $('nbRdvC').textContent = rc.length;
+    $('rdvC').innerHTML = rc.map(function (c) {
+      return '<div class="tch"><div class="t">' + esc(c.entreprise) + ' ' + tagTemp(c.temp) + '</div><div class="m">RDV du ' + esc(c.quand) + (c.contact ? ' · ' + esc(c.contact) : '') + '</div>' +
+        '<button class="btn" style="margin-top:10px;padding:12px;font-size:15px" data-completer="' + esc(c.id) + '">✍️ Comment s\'est passé le RDV ?</button></div>';
+    }).join('');
+    var mt = d.taches || [], sv = d.suiviTaches || [];
+    S.tachesVues = {}; mt.concat(sv).forEach(function (t) { S.tachesVues[t.id] = t; });
+    $('blocTaches').classList.toggle('hidden', !mt.length);
+    $('nbTaches').textContent = mt.length;
+    $('taches').innerHTML = mt.map(function (t) { return carteTache(t, 'moi'); }).join('');
+    $('blocSuivi').classList.toggle('hidden', !sv.length);
+    $('suivi').innerHTML = sv.map(function (t) { return carteTache(t, 'suivi'); }).join('');
     $('kpis').innerHTML = d.cartes.map(function (k, i) {
       var cible = k.cible ? '<small> / ' + k.cible + '</small>' : '';
       return '<div class="kpi' + (i === 0 ? ' big' : '') + '"><div><div class="k-label">' + esc(k.label) + '</div>' +
@@ -793,6 +943,65 @@ textarea.field { min-height: 96px; resize: vertical; }
     $('saisies').innerHTML = d.saisies.length ? d.saisies.map(function (s) {
       return '<div class="mini"><b>' + esc(s.h) + '</b><span>' + esc(s.entreprise) + ' · ' + esc(s.canal) + ' · ' + esc(s.resultat) + '</span></div>';
     }).join('') : '<div style="color:var(--muted)">Rien pour l\'instant. Touche ＋ pour saisir ton premier contact.</div>';
+  }
+  // ───────── Tâches ─────────
+  function classeStatut(t) {
+    var T = S.data.listes.tache || {};
+    return t.retard ? 'retard' : t.statut === T.FAIT ? 'ok' : t.statut === T.PARTIEL ? 'partiel' : t.statut === T.PAS_FAIT ? 'pasfait' : 'afaire';
+  }
+  function libStatut(t) { return t.retard ? '⏰ En retard' : t.statut; }
+  function carteTache(t, mode) {
+    var T = S.data.listes.tache || {};
+    var h = '<div class="tch" data-tcarte="' + esc(t.id) + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div class="t">' + esc(t.titre) + '</div><span class="st ' + classeStatut(t) + '">' + esc(libStatut(t)) + '</span></div>' +
+      '<div class="m">' + (mode === 'suivi' ? 'Pour <b>' + esc(t.pour) + '</b> · ' : t.par && t.par !== S.data.nom ? 'De <b>' + esc(t.par) + '</b> · ' : '') + 'à faire pour le ' + esc(t.echeance) + '</div>' +
+      (t.detail ? '<div class="d">' + texteLong(t.detail) + '</div>' : '') +
+      (t.rapport && mode !== 'moi' ? '<div class="d"><b>Compte rendu :</b> ' + texteLong(t.rapport) + '</div>' : '');
+    if (mode === 'moi') h += boutonsTache(t);
+    else h += '<button class="link" data-tache="' + esc(t.id) + '">Ouvrir · relancer ›</button>';
+    return h + '</div>';
+  }
+  function boutonsTache(t) {
+    var T = S.data.listes.tache || {};
+    return '<div class="tch-btns"><button class="ok" data-tst="' + esc(t.id) + '" data-v="' + esc(T.FAIT) + '">✅ Fait</button>' +
+      '<button data-tst="' + esc(t.id) + '" data-v="' + esc(T.PARTIEL) + '">🟡 En partie</button><button data-tst="' + esc(t.id) + '" data-v="' + esc(T.PAS_FAIT) + '">❌ Pas fait</button></div>' +
+      '<div class="tch-rap hidden"><textarea class="field" rows="3" placeholder="Qu\'est-ce qui n\'a pas pu être fait, et pourquoi ? (obligatoire)"></textarea><button class="btn" data-tenv="' + esc(t.id) + '">Envoyer le compte rendu</button></div>';
+  }
+  /** Texte long : 3 lignes, puis « Voir plus » pour tout lire. */
+  function texteLong(t, ouvert) {
+    t = String(t || '');
+    var long = t.length > 200 || (t.match(/\n/g) || []).length > 2;
+    return '<div class="' + (long && !ouvert ? 'clamp' : '') + '" style="white-space:pre-line">' + esc(t) + '</div>' +
+      (long ? '<button class="plus-btn" data-plus>' + (ouvert ? 'Voir moins' : 'Voir plus') + '</button>' : '');
+  }
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest('[data-plus]');
+    if (p) { e.stopPropagation(); var t = p.previousElementSibling, ferme = t.classList.toggle('clamp'); p.textContent = ferme ? 'Voir plus' : 'Voir moins'; return; }
+    var st = e.target.closest('[data-tst]');
+    if (st) { // fait : tout de suite ; en partie / pas fait : compte rendu obligatoire
+      var carte = st.closest('.tch'), v = st.getAttribute('data-v'), T = S.data.listes.tache;
+      if (v === T.FAIT) return repondreTacheUI(st.getAttribute('data-tst'), v, '', st);
+      carte.querySelector('.tch-rap').classList.remove('hidden'); carte.setAttribute('data-choix', v);
+      Array.prototype.forEach.call(carte.querySelectorAll('[data-tst]'), function (x) { x.classList.toggle('on', x === st); x.style.borderColor = x === st ? 'var(--brand)' : ''; });
+      carte.querySelector('textarea').focus(); return;
+    }
+    var en = e.target.closest('[data-tenv]');
+    if (en) { var c2 = en.closest('.tch'); return repondreTacheUI(en.getAttribute('data-tenv'), c2.getAttribute('data-choix'), c2.querySelector('textarea').value.trim(), en); }
+    var ot = e.target.closest('[data-tache]');
+    if (ot) { var tt = (S.tachesVues || {})[ot.getAttribute('data-tache')]; if (tt) ouvrirTache(tt); return; }
+    var cp = e.target.closest('[data-completer]');
+    if (cp) { completerRdv(cp.getAttribute('data-completer')); }
+  });
+  function repondreTacheUI(id, statut, rapport, btn) {
+    if (statut !== S.data.listes.tache.FAIT && rapport.length < 5) return toast('Explique en quelques mots ce qui n\'a pas pu être fait, et pourquoi.', true);
+    btn.disabled = true;
+    api('repondreTache', S.token, id, statut, rapport).then(function (r) { toast(r.message); fermerFiche(); charger(); if (!$('v-planning').classList.contains('hidden')) chargerPlanning(); })
+      .catch(function (e) { btn.disabled = false; erreur(e); });
+  }
+  /** Après un RDV : ouvre « Saisir » sur le client, résultats du RDV en premier. */
+  function completerRdv(id) {
+    fermerFiche(); ouvrirSaisie(id);
+    S.form.canal = '🤝 RDV terrain'; majChips();
+    setTimeout(function () { $('resultats').scrollIntoView({ block: 'center' }); }, 50);
   }
   function tagTemp(t) {
     var T = (S.data && S.data.listes.temperatures) || [];
@@ -857,6 +1066,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     S.form = { clientId: null, nouveau: false, canal: '📞 Appel', resultat: null, temperature: null };
     if ($('pourQui').options.length) $('pourQui').value = '';
     $('q').value = ''; $('qRes').innerHTML = ''; $('cr').value = ''; $('dNext').value = ''; $('hNext').value = ''; $('aNext').value = '';
+    $('refusClair').checked = false; $('confClient').checked = false; S.slotNom = null; S.slotManuel = false; majCr();
     ['nEnt', 'nCon', 'nTel', 'nMail'].forEach(function (i) { $(i).value = ''; });
     $('pickBox').classList.remove('hidden'); $('picked').classList.add('hidden'); $('newBox').classList.add('hidden');
     majChips();
@@ -868,15 +1078,37 @@ textarea.field { min-height: 96px; resize: vertical; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-temp]'), function (b) { b.classList.toggle('on', b.getAttribute('data-temp') === f.temperature); });
     Array.prototype.forEach.call($('quick').children, function (b) { b.classList.toggle('on', b.getAttribute('data-d') === $('dNext').value); });
     var fermant = L.fermants.indexOf(f.resultat) >= 0;
+    // Résultats d'un RDV (effectué, reporté, annulé) : seulement pour un client qui a un RDV, et alors en premier
+    var cl = f.clientId ? trouver(f.clientId) : null, aRdv = !!(cl && cl.etape === L.etapeRdv), R2 = L.resultatsRdv || [];
+    Array.prototype.forEach.call($('resultats').children, function (b) {
+      var r = b.getAttribute('data-res'), rdvSeul = R2.indexOf(r) >= 0;
+      b.classList.toggle('hidden', (rdvSeul && !aRdv) || (aRdv && r === L.rdv));
+      b.style.order = aRdv && (rdvSeul || r === L.compte || r === L.transaction || r === L.perdu) ? -1 : '';
+    });
+    if (f.resultat && $('resultats').querySelector('[data-res="' + f.resultat.replace(/"/g, '') + '"].hidden')) f.resultat = null;
+    $('resTitre').textContent = aRdv ? 'Comment s\'est passé le RDV ?' : 'Résultat';
+    // Règle des 3 relances
+    var nb = cl ? (cl.nb || 0) : 0, regle = f.resultat === L.perdu && nb < (L.relancesMin || 3);
+    $('regle').classList.toggle('hidden', !regle);
+    if (regle) $('regleTxt').innerHTML = 'Ce client a été contacté <b>' + nb + ' fois</b>. On le relance au moins <b>' + (L.relancesMin || 3) + ' fois</b> avant de le classer « Pas intéressé ». Si c\'est un vrai refus, coche la case.';
     $('nextBox').classList.toggle('hidden', fermant);
-    $('nextTitle').textContent = f.resultat === L.rdv ? 'Date et heure du RDV' : 'Prochaine action';
+    var estRdv = f.resultat === L.rdv || f.resultat === L.report;
+    $('nextTitle').textContent = estRdv ? (f.resultat === L.report ? 'Nouvelle date du RDV' : 'Date et heure du RDV') : 'Prochaine action';
+    // RDV : on choisit parmi les créneaux libres de la personne qui ira (comme Calendly)
+    $('slotBox').classList.toggle('hidden', !estRdv);
+    $('slotManuel').classList.toggle('hidden', !estRdv || S.data.role === 'Agent' || S.slotManuel);
+    $('quick').classList.toggle('hidden', estRdv);
+    $('dateRow').classList.toggle('hidden', estRdv && !S.slotManuel);
+    $('confBox').classList.toggle('hidden', !estRdv);
+    if (estRdv) { var qui = $('pourQui').value || S.data.nom; if (S.slotNom !== qui) { S.slotNom = qui; $('dNext').value = ''; $('hNext').value = ''; piocherCreneau($('slots'), qui, '', function (d, h) { $('dNext').value = d || ''; $('hNext').value = h || ''; }); } }
+    else S.slotNom = null;
     // Relais : après tout contact qui a une suite, quelqu'un d'autre peut la prendre en charge
     $('pourBox').classList.toggle('hidden', !f.resultat || !repreneurs(S.data.nom).length);
-    $('pourLbl').textContent = f.resultat === L.rdv ? 'Qui va au RDV ?' : 'Qui s\'occupe de la suite ?';
+    $('pourLbl').textContent = estRdv ? 'Qui va au RDV ?' : 'Qui s\'occupe de la suite ?';
     $('pourAide').textContent = S.data.role === 'Agent'
-      ? 'Si c\'est quelqu\'un d\'autre, il ou elle reçoit un e-mail et doit accepter le relais dans l\'appli : le client' + (f.resultat === L.rdv ? ' et le RDV passent' : ' passe') + ' alors dans sa liste. En attendant, il reste dans la tienne.'
-      : 'Si c\'est quelqu\'un d\'autre, le client' + (f.resultat === L.rdv ? ' et le RDV passent' : ' passe') + ' directement dans sa liste, et la personne est prévenue par e-mail.';
-    $('quoi').classList.toggle('hidden', f.resultat === L.rdv);
+      ? 'Si c\'est quelqu\'un d\'autre, il ou elle reçoit un e-mail et doit accepter le relais dans l\'appli : le client' + (estRdv ? ' et le RDV passent' : ' passe') + ' alors dans sa liste. En attendant, il reste dans la tienne.'
+      : 'Si c\'est quelqu\'un d\'autre, le client' + (estRdv ? ' et le RDV passent' : ' passe') + ' directement dans sa liste, et la personne est prévenue par e-mail.';
+    $('quoi').classList.toggle('hidden', estRdv);
     Array.prototype.forEach.call($('quoi').children, function (b) { b.classList.toggle('on', b.getAttribute('data-quoi') === $('aNext').value); });
   }
   $('canaux').onclick = function (e) { var b = e.target.closest('[data-canal]'); if (b) { S.form.canal = b.getAttribute('data-canal'); majChips(); } };
@@ -886,6 +1118,11 @@ textarea.field { min-height: 96px; resize: vertical; }
   $('dNext').onchange = majChips;
   $('quoi').onclick = function (e) { var b = e.target.closest('[data-quoi]'); if (b) { $('aNext').value = b.getAttribute('data-quoi'); majChips(); } };
   $('aNext').oninput = majChips;
+  $('pourQui').onchange = majChips; // RDV : les créneaux de la personne choisie
+  $('slotManuel').onclick = function () { S.slotManuel = true; majChips(); $('dNext').focus(); };
+  $('regleRelance').onclick = function () { S.form.resultat = null; $('refusClair').checked = false; majChips(); toast('Choisis « Pas de réponse » ou « À rappeler », puis la date de la relance.'); $('resultats').scrollIntoView({ block: 'center' }); };
+  function majCr() { var n = $('cr').value.trim().length; $('crN').textContent = n ? n + ' caractères · ' + (n < 60 ? 'ajoute des détails : besoins, attentes, ce qui a été promis.' : 'merci, c\'est précis 👍') : 'Plus c\'est précis, plus la personne qui reprend saura quoi faire.'; }
+  $('cr').oninput = majCr;
 
   function chercher(q, liste, max) {
     q = q.trim().toLowerCase(); if (q.length < 2) return [];
@@ -927,7 +1164,8 @@ textarea.field { min-height: 96px; resize: vertical; }
     var c = trouver(id); if (!c) return;
     S.form.clientId = id; S.form.nouveau = false;
     if (c.temp && !S.form.temperature) S.form.temperature = c.temp;
-    $('picked').innerHTML = '<div><div class="t">' + esc(c.entreprise) + '</div><div class="m">' + esc([c.contact, c.tel, c.etape].filter(Boolean).join(' · ')) + '</div></div><button id="btnChange">Changer</button>';
+    $('picked').innerHTML = '<div><div class="t">' + esc(c.entreprise) + '</div><div class="m">' + esc([c.contact, c.tel, c.etape].filter(Boolean).join(' · ')) + '</div>' +
+      (c.nb ? '<div class="relance">Déjà contacté ' + c.nb + ' fois</div>' : '') + '</div><button id="btnChange">Changer</button>';
     $('picked').classList.remove('hidden'); $('pickBox').classList.add('hidden'); $('newBox').classList.add('hidden');
     $('btnChange').onclick = function () { S.form.clientId = null; $('picked').classList.add('hidden'); $('pickBox').classList.remove('hidden'); $('q').focus(); };
     majChips();
@@ -946,12 +1184,14 @@ textarea.field { min-height: 96px; resize: vertical; }
     if (!f.temperature) return toast('Indique le potentiel du client : fort ou faible.', true);
     if ($('cr').value.trim().length < 5) return toast('Écris un petit compte rendu.', true);
     var fermant = L.fermants.indexOf(f.resultat) >= 0;
-    if (!fermant && !$('dNext').value) return toast(f.resultat === L.rdv ? 'Choisis la date du RDV.' : 'Choisis la date de la prochaine action.', true);
-    if (f.resultat === L.rdv && !$('hNext').value) return toast('Indique l\'heure du RDV.', true);
+    var estRdv = f.resultat === L.rdv || f.resultat === L.report;
+    if (!$('regle').classList.contains('hidden') && !$('refusClair').checked) return toast('Règle des 3 relances : programme une relance, ou coche « Le client a dit clairement qu\'il n\'est pas intéressé ».', true);
+    if (!fermant && !$('dNext').value) return toast(estRdv ? 'Choisis un créneau pour le RDV.' : 'Choisis la date de la prochaine action.', true);
+    if (estRdv && !$('hNext').value) return toast('Choisis l\'heure du RDV.', true);
     var p = {
       clientId: f.clientId, canal: f.canal, resultat: f.resultat, temperature: f.temperature, compteRendu: $('cr').value.trim(),
       date: fermant ? '' : $('dNext').value, heure: fermant ? '' : $('hNext').value, action: $('aNext').value.trim(),
-      pourQui: fermant ? '' : $('pourQui').value,
+      pourQui: fermant ? '' : $('pourQui').value, refusClair: $('refusClair').checked, confirmerClient: estRdv && $('confClient').checked,
       nouveau: f.nouveau ? { entreprise: $('nEnt').value.trim(), contact: $('nCon').value.trim(), tel: $('nTel').value.trim(), email: $('nMail').value.trim() } : null
     };
     var b = $('btnSave'); b.disabled = true; b.textContent = 'Enregistrement…';
@@ -959,6 +1199,284 @@ textarea.field { min-height: 96px; resize: vertical; }
       appliquer(d); reinitialiser(); toast(d.message || 'Enregistré'); aller('jour');
     }).catch(erreur).then(function () { b.disabled = false; b.textContent = 'Enregistrer'; });
   };
+
+  // ───────── Créneaux libres (comme Calendly) ─────────
+  /** Affiche les créneaux libres de « nom » dans « box » ; choix(date, heure) quand on touche une heure. */
+  function piocherCreneau(box, nom, depuis, choix) {
+    box.innerHTML = '<div class="loading" style="padding:10px"><div class="spin"></div>Recherche des créneaux libres…</div>';
+    box.onclick = null;
+    api('creneaux', S.token, nom, depuis || iso(new Date()), 14).then(function (r) {
+      var jours = r.jours, j0 = jours.filter(function (j) { return j.heures.length; })[0];
+      var sel = { date: depuis && jours.some(function (j) { return j.date === depuis && j.heures.length; }) ? depuis : j0 ? j0.date : '', heure: '' };
+      function rendre() {
+        var j = jours.filter(function (x) { return x.date === sel.date; })[0];
+        box.innerHTML = '<div class="cr-info">' + (r.nom === S.data.nom ? 'Tes créneaux libres' : 'Créneaux libres de <b>' + esc(r.nom) + '</b>') + ' · RDV de ' + r.duree + ' min' +
+          (r.defaut ? ' · horaires par défaut (lun.–ven., 9 h–12 h et 14 h–17 h)' : '') + '</div>' +
+          '<div class="cr-jours">' + jours.map(function (x) {
+            var p = x.label.split(' ');
+            return '<button type="button" data-cj="' + x.date + '"' + (x.heures.length ? '' : ' disabled') + (x.date === sel.date ? ' class="on"' : '') + '>' + esc(p[0]) + ' ' + esc(p[1]) + '<small>' + (x.heures.length ? x.heures.length + ' libre' + (x.heures.length > 1 ? 's' : '') : 'complet') + '</small></button>';
+          }).join('') + '</div>' +
+          (j && j.heures.length ? '<div class="cr-heures">' + j.heures.map(function (h) { return '<button type="button" data-ch="' + h + '"' + (h === sel.heure ? ' class="on"' : '') + '>' + h + '</button>'; }).join('') + '</div>'
+            : '<div class="cr-info">Aucun créneau libre sur les 14 prochains jours. ' + (S.data.role === 'Agent' ? 'Demande à la personne d\'ajouter des disponibilités.' : '') + '</div>');
+      }
+      rendre();
+      box.onclick = function (e) {
+        var d = e.target.closest('[data-cj]'), h = e.target.closest('[data-ch]');
+        if (d) { sel.date = d.getAttribute('data-cj'); sel.heure = ''; rendre(); choix('', ''); }
+        if (h) { sel.heure = h.getAttribute('data-ch'); rendre(); choix(sel.date, sel.heure); }
+      };
+    }).catch(function (e) { box.innerHTML = '<div class="cr-info">Impossible de charger les créneaux : ' + esc((e && e.message) || '') + '</div>'; });
+  }
+
+  // ───────── Planning ─────────
+  S.pl = { qui: '', debut: '' }; S.plReq = 0;
+  function lundiDe(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function decaler(isoJ, n) { var p = isoJ.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n); return iso(d); }
+  function chargerPlanning() {
+    if (!S.data) return;
+    if (!S.pl.debut) S.pl.debut = iso(lundiDe(new Date()));
+    if (!S.plData) $('plJours').innerHTML = '<div class="loading"><div class="spin"></div>Chargement du planning…</div>';
+    var id = ++S.plReq;
+    api('planning', S.token, S.pl.qui || '', S.pl.debut, 7).then(function (p) { if (id === S.plReq) rendrePlanning(p); }).catch(erreur);
+  }
+  $('plPrec').onclick = function () { S.pl.debut = decaler(S.pl.debut || iso(lundiDe(new Date())), -7); S.plData = null; chargerPlanning(); };
+  $('plSuiv').onclick = function () { S.pl.debut = decaler(S.pl.debut || iso(lundiDe(new Date())), 7); S.plData = null; chargerPlanning(); };
+  $('plAuj').onclick = function () { S.pl.debut = iso(lundiDe(new Date())); S.plData = null; chargerPlanning(); };
+  $('plQui').onchange = function () { S.pl.qui = this.value; S.plData = null; chargerPlanning(); };
+  $('plDispo').onclick = function () { ouvrirDispo(S.plData && S.plData.qui !== '*' ? S.plData.qui : S.data.nom); };
+  $('plTache').onclick = function () { ouvrirNouvelleTache({ pour: S.plData && S.plData.qui !== '*' ? S.plData.qui : S.data.nom }); };
+  $('plRdv').onclick = function () { if (S.plData && S.plData.qui !== '*') ouvrirPlacer({ nom: S.plData.qui }); };
+  function rendrePlanning(p) {
+    S.plData = p;
+    var dir = p.role !== 'Agent', moi = p.qui === p.moi, equipe = p.qui === '*';
+    $('plQuiBox').classList.toggle('hidden', !dir);
+    if (dir) {
+      $('plQui').innerHTML = '<option value="">Moi (' + esc(p.moi) + ')</option><option value="*">👥 Toute l\'équipe</option>' +
+        optionsRepreneurs(p.personnes.filter(function (x) { return x.nom !== p.moi; }));
+      $('plQui').value = moi ? '' : p.qui;
+    }
+    $('plSub').textContent = equipe ? 'Les RDV et les tâches de toute l\'équipe, jour par jour.' : moi ? 'Tes RDV et tes tâches, jour par jour (y compris les RDV que tu as passés en relais).' :
+      'Le planning de ' + p.qui + ' : ses RDV, ses tâches et ses créneaux libres pour placer un RDV.';
+    $('plDispo').classList.toggle('hidden', equipe);
+    $('plDispo').textContent = moi ? '⚙️ Mes disponibilités' : '⚙️ Disponibilités de ' + p.qui;
+    $('plRdv').classList.toggle('hidden', !dir || equipe);
+    $('plRdv').textContent = '＋ Placer un RDV' + (moi ? '' : ' pour ' + p.qui);
+    $('plTache').textContent = '＋ Tâche' + (dir && !moi && !equipe ? ' pour ' + p.qui : '');
+    $('plSem').textContent = 'Du ' + p.jours[0].long + ' au ' + p.jours[p.jours.length - 1].long;
+    $('plAuj').classList.toggle('hidden', p.debut === iso(lundiDe(new Date())));
+    // En retard (avant cette semaine)
+    S.plTaches = {}; S.plRdv = {};
+    $('plRetard').innerHTML = p.enRetard.length ? '<div class="pl-retard"><b>⏰ ' + p.enRetard.length + ' tâche(s) en retard</b>' + p.enRetard.map(function (t) {
+      S.plTaches[t.id] = t; return '<button class="pl-it tache retard" data-pt="' + esc(t.id) + '"><div class="h">Pour le ' + esc(t.echeance) + (equipe ? ' · ' + esc(t.pour) : '') + '</div><div class="t">' + esc(t.titre) + '</div></button>';
+    }).join('') + '</div>' : '';
+    // Le week-end n'apparaît que s'il y a quelque chose (ou des créneaux)
+    var jours = p.jours.filter(function (j, i) { return i < 5 || j.rdv.length || j.taches.length || (j.libres && j.libres.length); });
+    $('plJours').style.setProperty('--nbj', jours.length);
+    var L = S.data.listes;
+    $('plJours').innerHTML = jours.map(function (j) {
+      var items = j.rdv.map(function (r) { return { h: r.heure, r: r }; }).concat(j.taches.map(function (t) { return { h: t.heure, t: t }; }))
+        .sort(function (a, b) { return a.h.localeCompare(b.h); });
+      var h = '<div class="pl-jour' + (j.aujourdhui ? ' auj' : '') + '"><div class="pl-jh"><b>' + esc(j.long) + '</b>' + (j.aujourdhui ? '<span class="tag">Aujourd\'hui</span>' : '') + '</div>';
+      h += items.length ? items.map(function (x) {
+        if (x.r) {
+          var r = x.r, k = r.client + '|' + r.date + '|' + r.heure; S.plRdv[k] = r;
+          var aComp = r.passe && r.etape === L.etapeRdv, cls = r.enAttente ? 'att' : aComp ? 'acc' : r.passe ? 'passe' : '';
+          var qui = equipe ? '👤 ' + r.porteur : r.porteur !== p.qui ? 'Avec ' + r.porteur : r.par && r.par !== r.porteur ? 'Fixé par ' + r.par : (r.contact || '');
+          return '<button class="pl-it ' + cls + '" data-pr="' + esc(k) + '"><div class="h">📅 ' + esc(r.heure) + '–' + esc(r.fin) + (r.enAttente ? ' · ⏳ à accepter' : aComp ? ' · ✍️ à compléter' : '') + '</div>' +
+            '<div class="t">' + esc(r.entreprise) + '</div><div class="s">' + esc(qui) + '</div></button>';
+        }
+        var t = x.t; S.plTaches[t.id] = t; var c = classeStatut(t);
+        return '<button class="pl-it tache ' + (c === 'ok' ? 'ok' : c === 'retard' ? 'retard' : '') + '" data-pt="' + esc(t.id) + '"><div class="h">✅ Tâche · ' + esc(t.heure) + '</div><div class="t">' + esc(t.titre) + '</div>' +
+          '<div class="s">' + (equipe || t.pour !== p.qui ? '👤 ' + esc(t.pour) + ' · ' : '') + esc(libStatut(t)) + '</div></button>';
+      }).join('') : '<div class="pl-rien">Rien de prévu</div>';
+      if (j.libres && j.libres.length) h += dir ? '<button class="pl-libre" data-placer="' + j.date + '">＋ ' + j.libres.length + ' créneau' + (j.libres.length > 1 ? 'x' : '') + ' libre' + (j.libres.length > 1 ? 's' : '') + ' : placer un RDV</button>'
+        : '<div class="pl-libre">' + j.libres.length + ' créneau' + (j.libres.length > 1 ? 'x' : '') + ' libre' + (j.libres.length > 1 ? 's' : '') + '</div>';
+      return h + '</div>';
+    }).join('');
+  }
+  $('v-planning').addEventListener('click', function (e) {
+    var r = e.target.closest('[data-pr]'), t = e.target.closest('[data-pt]'), pl = e.target.closest('[data-placer]');
+    if (r) ouvrirRdv(S.plRdv[r.getAttribute('data-pr')]);
+    else if (t) ouvrirTache(S.plTaches[t.getAttribute('data-pt')]);
+    else if (pl) ouvrirPlacer({ nom: S.plData.qui, date: pl.getAttribute('data-placer') });
+  });
+  function feuille(html, large) {
+    var bg = $('sheet'); bg.innerHTML = '<div class="sheet' + (large ? ' wide' : '') + '">' + html + '</div>'; bg.classList.remove('hidden');
+    var f = bg.querySelector('[data-fermer]'); if (f) f.onclick = fermerFiche;
+    return bg.firstChild;
+  }
+  function enTete(titre) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>' + titre + '</h3><button class="icon-btn" style="background:var(--bg);color:var(--ink)" data-fermer>Fermer</button></div>'; }
+  function apres(r) { toast(r && r.message ? r.message : 'Enregistré'); fermerFiche(); S.plData = null; chargerPlanning(); charger(); }
+
+  /** Fiche d'un RDV du planning. */
+  function ouvrirRdv(r) {
+    if (!r) return;
+    var dir = S.data.role !== 'Agent', L = S.data.listes, moiPorteur = r.porteur === S.data.nom || r.tenuPar === S.data.nom;
+    var aComp = r.passe && r.etape === L.etapeRdv, tel = String(r.tel || '').replace(/[^\d+]/g, '');
+    memoriser([{ id: r.client, entreprise: r.entreprise, contact: r.contact, tel: r.tel, etape: r.etape }]);
+    var dl = [['Quand', r.date.split('-').reverse().join('/') + ' · ' + r.heure + '–' + r.fin], ['Qui y va', r.porteur + (r.enAttente ? ' (doit encore accepter le relais)' : '')],
+      ['Fixé par', r.par], ['Contact', [r.contact, r.tel].filter(Boolean).join(' · ')], ['Objet', r.action]].filter(function (x) { return x[1]; });
+    var h = enTete('📅 ' + esc(r.entreprise)) + '<dl class="facts">' + dl.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      (r.cr ? '<div class="k-label" style="margin:4px 0 6px">Dernier compte rendu</div><div class="h-it">' + texteLong(r.cr, true) + '</div>' : '') +
+      '<div class="acts-col">' + (aComp && (moiPorteur || dir) ? '<button class="btn" id="rCompleter">✍️ Dire comment s\'est passé le RDV</button>' : '') +
+      (tel ? '<a class="btn-sec" href="tel:' + esc(tel) + '">📞 Appeler le client</a>' : '') +
+      '<button class="btn-sec" id="rFiche">Ouvrir la fiche du client</button>' +
+      (!r.passe && dir ? '<button class="btn-sec" id="rDeplacer">Déplacer le RDV</button>' : '') +
+      (!r.passe && (dir || moiPorteur) ? '<button class="btn-sec" id="rAnnuler" style="border-color:var(--bad);color:var(--bad)">Annuler le RDV</button>' +
+        '<div id="rAnnBox" class="hidden"><input class="field" id="rMotif" placeholder="Pourquoi ? (facultatif)"><button class="btn" id="rAnnOk" style="background:var(--bad)">Confirmer l\'annulation</button></div>' : '') + '</div>';
+    feuille(h);
+    if ($('rCompleter')) $('rCompleter').onclick = function () { completerRdv(r.client); };
+    $('rFiche').onclick = function () { ouvrirFiche(r.client); };
+    if ($('rDeplacer')) $('rDeplacer').onclick = function () { ouvrirPlacer({ nom: r.porteur, client: r.client, entreprise: r.entreprise, date: r.date }); };
+    if ($('rAnnuler')) $('rAnnuler').onclick = function () { this.classList.add('hidden'); $('rAnnBox').classList.remove('hidden'); $('rMotif').focus(); };
+    if ($('rAnnOk')) $('rAnnOk').onclick = function () {
+      var b = this; b.disabled = true;
+      api('annulerRdv', S.token, r.client, $('rMotif').value.trim()).then(apres).catch(function (e) { b.disabled = false; erreur(e); });
+    };
+  }
+
+  /** Fiche d'une tâche : la faire (fait / en partie / pas fait), ou la relancer / l'annuler (qui l'a donnée, direction). */
+  function ouvrirTache(t) {
+    if (!t) return;
+    var T = S.data.listes.tache || {}, pourMoi = t.pour === S.data.nom, chef = t.par === S.data.nom || S.data.role !== 'Agent';
+    var dl = [['Pour', t.pour], ['Donnée par', t.par], ['À faire pour le', t.echeance], ['Client', t.client], ['Mise à jour', t.maj]].filter(function (x) { return x[1]; });
+    var h = enTete('✅ ' + esc(t.titre)) + '<p><span class="st ' + classeStatut(t) + '">' + esc(libStatut(t)) + '</span></p>' +
+      '<dl class="facts">' + dl.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+      (t.detail ? '<div class="k-label" style="margin:4px 0 6px">Détail</div><div class="h-it">' + texteLong(t.detail, true) + '</div>' : '') +
+      (t.rapport ? '<div class="k-label" style="margin:10px 0 6px">Compte rendu</div><div class="h-it">' + texteLong(t.rapport, true) + '</div>' : '');
+    if (pourMoi && t.statut === T.A_FAIRE) h += '<div class="k-label" style="margin:14px 0 0">Où en es-tu ?</div><div class="tch" style="margin-top:6px;border:0;padding:0">' + boutonsTache(t) + '</div>';
+    if (t.client) h += '<button class="btn-sec" id="tFiche" style="margin-top:12px">Ouvrir la fiche du client</button>';
+    if (chef) h += '<div class="k-label" style="margin:16px 0 6px">Relancer la tâche</div><div class="row2"><div><label class="lbl" for="tDate">Nouvelle date limite</label><input id="tDate" class="field" type="date" value="' + esc(t.date) + '"></div>' +
+      '<div><label class="lbl" for="tHeure">Heure</label><input id="tHeure" class="field" type="time" value="' + esc(t.heure || '18:00') + '"></div></div>' +
+      '<input id="tNote" class="field" style="margin-top:8px" placeholder="Message (facultatif) : ex. finir les 12 restants"><div class="acts-col"><button class="btn" id="tRelancer">Relancer : de nouveau « à faire »</button>' +
+      '<button class="btn-sec" id="tAnnuler" style="border-color:var(--bad);color:var(--bad)">Annuler la tâche</button></div>';
+    feuille(h);
+    if ($('tFiche')) $('tFiche').onclick = function () { ouvrirFiche(t.client); };
+    if ($('tRelancer')) $('tRelancer').onclick = function () {
+      var b = this; b.disabled = true;
+      api('relancerTache', S.token, t.id, $('tDate').value, $('tHeure').value, $('tNote').value.trim()).then(apres).catch(function (e) { b.disabled = false; erreur(e); });
+    };
+    if ($('tAnnuler')) $('tAnnuler').onclick = function () {
+      var b = this;
+      if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Toucher encore pour confirmer'; return; }
+      b.disabled = true; api('annulerTache', S.token, t.id).then(apres).catch(function (e) { b.disabled = false; erreur(e); });
+    };
+  }
+
+  /** Nouvelle tâche : direction et superviseurs pour n'importe qui ; chacun pour soi. */
+  function ouvrirNouvelleTache(pre) {
+    pre = pre || {};
+    var dir = S.data.role !== 'Agent', pour = dir ? (pre.pour || S.data.nom) : S.data.nom;
+    var dates = raccourcis().slice(0, 4);
+    var h = enTete('✅ Nouvelle tâche') + '<p class="sub" style="margin:4px 0 0">' + (dir ? 'La personne la voit dans « Ma journée » et dans son planning, et reçoit un e-mail.' : 'Un pense-bête pour toi : il apparaît dans « Ma journée » et dans ton planning.') + '</p>' +
+      '<label class="lbl" for="nTitre">Quoi ? *</label><input id="nTitre" class="field" maxlength="150" placeholder="Ex. Rappeler les 30 contacts repris de HubSpot" autocomplete="off">' +
+      '<label class="lbl" for="nDetail">Détail <span style="color:var(--muted);font-weight:600">(facultatif)</span></label><textarea id="nDetail" class="field" rows="3" placeholder="Ce qu\'il faut faire exactement, ce qui est attendu"></textarea>' +
+      (dir ? '<label class="lbl" for="nPour">Pour qui ?</label><select id="nPour" class="field"><option value="' + esc(S.data.nom) + '">Moi (' + esc(S.data.nom) + ')</option>' + optionsRepreneurs(repreneurs(S.data.nom)) + '</select>' : '') +
+      '<label class="lbl">Pour quand ?</label><div class="quick" id="nQuick">' + dates.map(function (d) { return '<button type="button" class="chip" data-nd="' + d[1] + '">' + d[0] + '</button>'; }).join('') + '</div>' +
+      '<div class="row2"><div><label class="lbl" for="nDate">Date limite</label><input id="nDate" class="field" type="date"></div><div><label class="lbl" for="nHeure">Heure</label><input id="nHeure" class="field" type="time" value="18:00"></div></div>' +
+      '<label class="lbl" for="nCli">Client concerné <span style="color:var(--muted);font-weight:600">(facultatif)</span></label><input id="nCli" class="field" type="search" placeholder="Nom de l\'entreprise ou téléphone" autocomplete="off"><div class="ac-res" id="nCliRes"></div>' +
+      '<div id="nErr" class="alerts"></div><button class="btn" id="nGo">Créer la tâche</button>';
+    feuille(h);
+    if ($('nPour')) $('nPour').value = pour;
+    var choisiCli = pre.client || '';
+    $('nQuick').onclick = function (e) { var b = e.target.closest('[data-nd]'); if (!b) return; $('nDate').value = b.getAttribute('data-nd'); Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+    autocompleteClient($('nCli'), $('nCliRes'), function (c) { choisiCli = c ? c.id : ''; });
+    $('nGo').onclick = function () {
+      var t = { titre: $('nTitre').value.trim(), detail: $('nDetail').value.trim(), pour: $('nPour') ? $('nPour').value : S.data.nom, date: $('nDate').value, heure: $('nHeure').value, client: choisiCli };
+      if (t.titre.length < 3) { $('nErr').textContent = 'Écris ce qu\'il faut faire.'; return; }
+      if (!t.date) { $('nErr').textContent = 'Choisis la date limite.'; return; }
+      var b = this; b.disabled = true; b.textContent = 'Création…';
+      api('creerTache', S.token, t).then(apres).catch(function (e) { b.disabled = false; b.textContent = 'Créer la tâche'; $('nErr').textContent = ((e && e.message) || '').replace(/^Error:\s*/, ''); });
+    };
+    $('nTitre').focus();
+  }
+  /** Petite recherche de client (mon portefeuille, puis toute la base). */
+  function autocompleteClient(input, box, choix) {
+    var t = null;
+    function montrer(l) {
+      box.innerHTML = l.map(function (c) { return '<button type="button" class="res" data-ac="' + esc(c.id) + '"><div class="t">' + esc(c.entreprise) + '</div><div class="m">' + esc([c.contact, c.tel, c.agent || '📦 Réserve'].filter(Boolean).join(' · ')) + '</div></button>'; }).join('');
+    }
+    input.oninput = function () {
+      choix(null); var q = input.value, local = chercher(q, S.data.clients, 6); montrer(local);
+      clearTimeout(t); if (q.trim().length < 3) return;
+      t = setTimeout(function () {
+        api('chercherClients', S.token, q, 'all', 8).then(function (r) {
+          if (input.value !== q) return; memoriser(r.clients);
+          var vus = {}; local.forEach(function (c) { vus[c.id] = 1; }); montrer(local.concat(r.clients.filter(function (c) { return !vus[c.id]; })).slice(0, 8));
+        }).catch(function () {});
+      }, 400);
+    };
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-ac]'); if (!b) return;
+      var c = trouver(b.getAttribute('data-ac')); input.value = c ? c.entreprise : ''; box.innerHTML = ''; choix(c);
+    };
+  }
+
+  /** Disponibilités : quand la personne peut faire des RDV (seuls ces créneaux seront proposés). */
+  function ouvrirDispo(nom) {
+    feuille('<div class="loading"><div class="spin"></div>Chargement…</div>');
+    api('disponibilites', S.token, nom).then(function (d) {
+      var moi = d.nom === S.data.nom, durees = [30, 45, 60, 90, 120];
+      if (durees.indexOf(d.duree) < 0) durees.push(d.duree);
+      var h = enTete('⚙️ ' + (moi ? 'Mes disponibilités' : 'Disponibilités de ' + esc(d.nom))) +
+        '<p class="sub" style="margin:4px 0 8px">Indique quand ' + (moi ? 'tu peux' : esc(d.nom) + ' peut') + ' faire des RDV. Quand quelqu\'un fixe un RDV, seuls ces créneaux sont proposés ; les RDV déjà pris sont retirés tout seuls.' +
+        (d.defaut ? ' <b>Pour l\'instant, ce sont les horaires par défaut.</b>' : '') + '</p>' +
+        '<label class="lbl" for="dDuree">Durée d\'un RDV</label><select id="dDuree" class="field">' + durees.sort(function (a, b) { return a - b; }).map(function (x) { return '<option value="' + x + '"' + (x === d.duree ? ' selected' : '') + '>' + (x < 60 ? x + ' minutes' : x % 60 ? Math.floor(x / 60) + ' h ' + (x % 60) : x / 60 + ' heure' + (x > 60 ? 's' : '')) + '</option>'; }).join('') + '</select>' +
+        '<div id="dJours" style="margin-top:8px"></div><button class="link" id="dCopier" type="button">Copier le lundi sur toute la semaine (lun.–ven.)</button>' +
+        '<div id="dErr" class="alerts"></div><button class="btn" id="dGo">Enregistrer</button>';
+      feuille(h);
+      var J = d.jours.map(function (j) { return { jour: j.jour, plages: j.plages.map(function (p) { return p.slice(); }) }; });
+      function lire() { Array.prototype.forEach.call(document.querySelectorAll('#dJours .pl'), function (x) { var i = +x.getAttribute('data-j'), k = +x.getAttribute('data-k'), v = x.querySelectorAll('input'); J[i].plages[k] = [v[0].value, v[1].value]; }); }
+      function rendre() {
+        $('dJours').innerHTML = J.map(function (j, i) {
+          return '<div class="dispo-j"><label class="jn"><input type="checkbox" data-on="' + i + '"' + (j.plages.length ? ' checked' : '') + '>' + esc(j.jour) + '</label><div class="dispo-pl">' +
+            (j.plages.length ? j.plages.map(function (p, k) {
+              return '<div class="pl" data-j="' + i + '" data-k="' + k + '"><input class="field" type="time" step="900" value="' + esc(p[0]) + '"><span>à</span><input class="field" type="time" step="900" value="' + esc(p[1]) + '"><button type="button" data-del="' + i + ',' + k + '" aria-label="Retirer">✕</button></div>';
+            }).join('') + '<button class="link" type="button" data-add="' + i + '">＋ Ajouter une plage</button>' : '<div class="off">Pas de RDV ce jour-là</div>') + '</div></div>';
+        }).join('');
+      }
+      rendre();
+      $('dJours').onclick = function (e) {
+        var on = e.target.closest('[data-on]'), del = e.target.closest('[data-del]'), add = e.target.closest('[data-add]');
+        if (on) { lire(); var i = +on.getAttribute('data-on'); J[i].plages = on.checked ? [['09:00', '12:00'], ['14:00', '17:00']] : []; rendre(); }
+        if (del) { lire(); var p = del.getAttribute('data-del').split(','); J[+p[0]].plages.splice(+p[1], 1); rendre(); }
+        if (add) { lire(); var j = J[+add.getAttribute('data-add')], der = j.plages[j.plages.length - 1]; j.plages.push(der ? [der[1], der[1] < '20:00' ? ('0' + (Math.min(23, +der[1].slice(0, 2) + 2))).slice(-2) + der[1].slice(2) : '21:00'] : ['09:00', '12:00']); rendre(); }
+      };
+      $('dCopier').onclick = function () { lire(); for (var i = 1; i < 5; i++) J[i].plages = J[0].plages.map(function (p) { return p.slice(); }); rendre(); };
+      $('dGo').onclick = function () {
+        lire(); var b = this; b.disabled = true; b.textContent = 'Enregistrement…';
+        api('enregistrerDispo', S.token, d.nom, J.map(function (j) { return j.plages; }), Number($('dDuree').value)).then(function () {
+          toast('✅ Disponibilités enregistrées.'); fermerFiche(); S.plData = null; if (!$('v-planning').classList.contains('hidden')) chargerPlanning();
+        }).catch(function (e) { b.disabled = false; b.textContent = 'Enregistrer'; $('dErr').textContent = ((e && e.message) || '').replace(/^Error:\s*/, ''); });
+      };
+    }).catch(function (e) { fermerFiche(); erreur(e); });
+  }
+
+  /** Direction / superviseur : placer (ou déplacer) un RDV client dans le planning de quelqu'un, sur un créneau libre. */
+  function ouvrirPlacer(o) {
+    var nom = o.nom || S.data.nom, choisi = o.client ? { id: o.client, entreprise: o.entreprise } : null, sel = { date: '', heure: '' };
+    var h = enTete('📅 ' + (o.client ? 'Déplacer le RDV' : 'Placer un RDV') + (nom !== S.data.nom ? ' pour ' + esc(nom) : '')) +
+      '<p class="sub" style="margin:4px 0 0">' + (nom !== S.data.nom ? esc(nom) + ' le verra dans son planning et sera prévenu(e) par e-mail.' : 'Le RDV s\'ajoute à ton planning.') + '</p>' +
+      '<label class="lbl" for="pCli">Client *</label>' + (choisi ? '<div class="picked"><div><div class="t">' + esc(choisi.entreprise) + '</div></div></div>' :
+        '<input id="pCli" class="field" type="search" placeholder="Nom de l\'entreprise, contact ou téléphone" autocomplete="off"><div class="ac-res" id="pCliRes"></div>') +
+      '<label class="lbl">Créneau *</label><div id="pSlots"></div><button class="link" type="button" id="pManuel">Autre horaire (en dehors des disponibilités)</button>' +
+      '<div class="row2 hidden" id="pManuelBox"><div><label class="lbl" for="pDate">Date</label><input id="pDate" class="field" type="date"></div><div><label class="lbl" for="pHeure">Heure</label><input id="pHeure" class="field" type="time" step="900"></div></div>' +
+      '<label class="lbl" for="pNote">Objet du RDV <span style="color:var(--muted);font-weight:600">(facultatif)</span></label><input id="pNote" class="field" maxlength="200" placeholder="Ex. ouverture de compte, démonstration">' +
+      '<label class="confirm-cl"><input type="checkbox" id="pConf"> Envoyer une confirmation au client par e-mail (si son e-mail est connu)</label>' +
+      '<div id="pErr" class="alerts"></div><button class="btn" id="pGo">' + (o.client ? 'Déplacer le RDV' : 'Placer le RDV') + '</button>';
+    feuille(h);
+    if (!choisi) autocompleteClient($('pCli'), $('pCliRes'), function (c) { choisi = c; });
+    piocherCreneau($('pSlots'), nom, o.date || '', function (d, hh) { sel.date = d; sel.heure = hh; });
+    $('pManuel').onclick = function () { this.classList.add('hidden'); $('pManuelBox').classList.remove('hidden'); };
+    $('pGo').onclick = function () {
+      var date = $('pDate').value || sel.date, heure = $('pHeure').value || sel.heure;
+      if (!choisi) { $('pErr').textContent = 'Choisis le client.'; return; }
+      if (!date || !heure) { $('pErr').textContent = 'Choisis un créneau.'; return; }
+      var b = this; b.disabled = true; b.textContent = 'Enregistrement…';
+      api('placerRdv', S.token, { clientId: choisi.id, nom: nom, date: date, heure: heure, note: $('pNote').value.trim(), confirmerClient: $('pConf').checked })
+        .then(apres).catch(function (e) { b.disabled = false; b.textContent = 'Réessayer'; $('pErr').textContent = ((e && e.message) || '').replace(/^Error:\s*/, ''); });
+    };
+  }
 
   // ───────── Clients ─────────
   // Agent : son portefeuille (dans le téléphone) + recherche dans toute la base.
@@ -1132,7 +1650,7 @@ textarea.field { min-height: 96px; resize: vertical; }
       '<div><h3>' + esc(c.entreprise) + '</h3>' + tagTemp(c.temp) + ' <span class="tag step">' + esc(c.id) + '</span></div>' +
       '<button class="icon-btn" style="background:var(--bg);color:var(--ink)" id="closeSheet">Fermer</button></div>' +
       '<dl class="facts">' + dl.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' + confier +
-      '<div class="k-label" style="margin:12px 0 6px">Historique</div><div class="histo">' + (esc(c.historique) || 'Aucun échange pour l\'instant.') + '</div>' +
+      '<div class="k-label" style="margin:12px 0 6px">Historique des échanges</div>' + histoTimeline(c.historique) +
       '<div class="btns">' + (tel ? '<a href="tel:' + esc(tel) + '">📞 Appeler</a>' : '<span></span>') +
       '<button data-saisir="' + esc(c.id) + '">✎ Saisir un contact</button></div></div>';
     $('closeSheet').onclick = fermerFiche;
@@ -1152,6 +1670,16 @@ textarea.field { min-height: 96px; resize: vertical; }
     if (b.id === 'fAnnuler') api('annulerRelais', S.token, id).then(function () { toast('Relais annulé.'); fin(); }).catch(function (x) { b.disabled = false; erreur(x); });
     else api('repondreRelais', S.token, id, b.id === 'fAccepter', '').then(fin).catch(function (x) { b.disabled = false; erreur(x); });
   });
+  /** Historique d'un client : un bloc par échange (le plus récent ouvert), comptes rendus complets avec « Voir plus ». */
+  function histoTimeline(txt) {
+    var l = String(txt || '').split('\n').filter(function (x) { return x.trim(); });
+    if (!l.length) return '<div class="histo">Aucun échange pour l\'instant.</div>';
+    return '<div class="histo-l">' + l.map(function (x, i) {
+      var p = x.split(' · '), quand = p.shift() || '', qui = p.shift() || '', reste = p.join(' · ');
+      var k = reste.indexOf(' — '), titre = k >= 0 ? reste.slice(0, k) : reste, corps = k >= 0 ? reste.slice(k + 3).replace(/ ⏎ /g, '\n') : '';
+      return '<div class="h-it"><div class="h">' + esc(quand) + (qui ? ' · ' + esc(qui) : '') + '</div><div class="r">' + esc(titre) + '</div>' + (corps ? texteLong(corps, i === 0) : '') + '</div>';
+    }).join('') + '</div>';
+  }
   function fermerFiche() { $('sheet').classList.add('hidden'); $('sheet').innerHTML = ''; }
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) fermerFiche(); });
 
@@ -1160,13 +1688,21 @@ textarea.field { min-height: 96px; resize: vertical; }
     var b = e.target.closest('[data-p]'); if (!b) return;
     S.periode = b.getAttribute('data-p');
     Array.prototype.forEach.call($('seg').children, function (x) { x.classList.toggle('on', x === b); });
+    $('dChoix').classList.toggle('hidden', S.periode !== 'date');
+    if (S.periode === 'date') { if (!$('dDu').value) { $('dDu').value = iso(new Date()); $('dAu').value = iso(new Date()); } $('dDu').focus(); return; }
     chargerTableau();
   };
+  $('dDu').onchange = function () { if (!$('dAu').value || $('dAu').value < this.value) $('dAu').value = this.value; };
+  $('dVoir').onclick = function () { if (!$('dDu').value) return toast('Choisis une date.', true); chargerTableau(); };
   function chargerTableau() {
     $('dash').innerHTML = '<div class="loading"><div class="spin"></div>Calcul en cours…</div>';
-    api('tableau', S.token, S.periode).then(rendreTableau).catch(function (e) { $('dash').innerHTML = ''; erreur(e); });
+    var du = $('dDu').value, au = $('dAu').value || du;
+    var appel = S.periode === 'date' && du ? api('tableau', S.token, du === au ? 'date' : 'plage', du, au) : api('tableau', S.token, S.periode === 'date' ? 'jour' : S.periode);
+    appel.then(rendreTableau).catch(function (e) { $('dash').innerHTML = ''; erreur(e); });
   }
   function rendreTableau(b) {
+    S.dashData = b; S.crF = S.crF || { agent: '', cat: '' };
+    if (S.crF.agent && !b.comptesRendus.some(function (c) { return c.agent === S.crF.agent; }) && !b.agents.some(function (a) { return a.nom === S.crF.agent; })) S.crF.agent = '';
     $('dLib').textContent = b.libelle;
     var conv = b.equipe.filter(function (x) { return x.cle === 'conversions'; })[0] || { fait: 0 };
     var h = '<div class="stats3"><div class="stat"><b>' + b.tauxJoignabilite + '%</b><span>Joignabilité</span></div>' +
@@ -1184,6 +1720,8 @@ textarea.field { min-height: 96px; resize: vertical; }
         a.indicateurs.map(function (x) {
           return '<div class="trow"><span>' + esc(x.label) + '</span><div class="bar ' + niveau(x.fait, x.cible) + '" style="margin:0"><span style="width:' + largeur(x.fait, x.cible) + '%"></span></div><span class="v">' + x.fait + (x.cible ? '/' + x.cible : '') + '</span></div>';
         }).join('') + (a.retards ? '<div class="alerts">⏰ ' + a.retards + ' relance(s) en retard</div>' : '') +
+        (a.rdvNonCompletes ? '<div class="alerts">🗓️ ' + a.rdvNonCompletes + ' RDV passé(s) pas encore complété(s)</div>' : '') +
+        '<button class="link" data-actions="' + esc(a.nom) + '">Voir ses actions et comptes rendus ›</button>' +
         '<div class="liste' + (a.aAppeler ? '' : ' fini') + '">' + (a.aAppeler ? '🆕 ' + a.aAppeler + ' client(s) à appeler dans sa liste' : '✅ Liste terminée : à recharger (📦 Listes)') + '</div></div>';
     }).join('') : '<div class="empty">Aucun agent pour l\'instant : ajoute-les avec le bouton « 👥 Équipe & objectifs ».</div>') + '</div>';
 
@@ -1204,12 +1742,40 @@ textarea.field { min-height: 96px; resize: vertical; }
       }).join('') + '</div>';
     }
 
-    var hFeed = '<h2>Comptes rendus <span class="count">' + b.comptesRendus.length + '</span></h2><div class="card feed">' + (b.comptesRendus.length ? b.comptesRendus.map(function (c) {
-      return '<div class="cr"><div class="h">' + esc(c.quand) + ' · ' + esc(c.agent) + ' · ' + esc(c.canal) + '</div><b>' + esc(c.entreprise) + '</b> · ' + esc(c.resultat) + ' ' + tagTemp(c.temp) + '<div>' + esc(c.cr) + '</div></div>';
-    }).join('') : '<div style="color:var(--muted)">Aucune saisie sur la période.</div>') + '</div>';
+    var hFeed = '<h2 id="crTitre">Actions et comptes rendus <span class="count">' + (b.nbActions || b.comptesRendus.length) + '</span></h2><div id="crBox"></div>';
     h += '<div class="dash-grid"><div>' + hEquipe + hFunnel + '</div><div>' + hTemp + hHot + '</div></div>' + hAgents + hFeed;
     $('dash').innerHTML = h;
+    rendreCR();
   }
+  /** Comptes rendus classés par résultat (RDV, intéressés, à rappeler…), filtrables par agent ; aperçu court et « Voir plus ». */
+  function rendreCR() {
+    var b = S.dashData, F = S.crF, cats = (b.categories || []).concat([{ cle: 'autres', label: '📝 Autres', res: [] }]);
+    var catDe = function (r) { var c = cats.filter(function (x) { return x.res.indexOf(r) >= 0; })[0]; return c ? c.cle : 'autres'; };
+    var agents = {}; b.comptesRendus.forEach(function (c) { agents[c.agent] = 1; }); b.agents.forEach(function (a) { agents[a.nom] = 1; });
+    var liste = b.comptesRendus.filter(function (c) { return !F.agent || c.agent === F.agent; });
+    var n = {}; liste.forEach(function (c) { var k = catDe(c.resultat); n[k] = (n[k] || 0) + 1; });
+    var h = '<div class="cr-top"><select id="crAgent" class="field"><option value="">👥 Toute l\'équipe</option>' + Object.keys(agents).filter(Boolean).sort().map(function (a) {
+        return '<option' + (a === F.agent ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+      '<span class="sub">' + liste.length + ' action' + (liste.length > 1 ? 's' : '') + (b.nbActions > b.comptesRendus.length ? ' (les ' + b.comptesRendus.length + ' plus récentes)' : '') + '</span></div>' +
+      '<div class="cr-filtres"><button class="chip' + (!F.cat ? ' on' : '') + '" data-crc="">Tout (' + liste.length + ')</button>' +
+      cats.filter(function (c) { return n[c.cle]; }).map(function (c) { return '<button class="chip' + (F.cat === c.cle ? ' on' : '') + '" data-crc="' + c.cle + '">' + esc(c.label) + ' (' + n[c.cle] + ')</button>'; }).join('') + '</div>';
+    var groupes = cats.filter(function (c) { return n[c.cle] && (!F.cat || F.cat === c.cle); });
+    h += groupes.length ? '<div class="cr-groupes">' + groupes.map(function (c, i) {
+      var items = liste.filter(function (x) { return catDe(x.resultat) === c.cle; });
+      return '<details class="cr-groupe"' + (i === 0 || F.cat || groupes.length <= 2 ? ' open' : '') + '><summary>' + esc(c.label) + ' <span class="count">' + items.length + '</span></summary>' +
+        items.map(function (x) {
+          return '<div class="cr"><div class="h">' + esc(x.quand) + ' · ' + esc(x.agent) + ' · ' + esc(x.canal) + '</div><b>' + esc(x.entreprise) + '</b> · ' + esc(x.resultat) + ' ' + tagTemp(x.temp) +
+            (x.cr ? texteLong(x.cr) : '') + (x.action && x.le ? '<div class="suite">➡️ ' + esc(x.action) + ' — ' + esc(x.le) + '</div>' : '') + '</div>';
+        }).join('') + '</details>';
+    }).join('') + '</div>' : '<div class="empty">Aucune action' + (F.agent ? ' de ' + esc(F.agent) : '') + ' sur la période.</div>';
+    $('crBox').innerHTML = h;
+    $('crAgent').onchange = function () { F.agent = this.value; F.cat = ''; rendreCR(); };
+  }
+  $('dash').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-crc]'); if (c) { S.crF.cat = c.getAttribute('data-crc'); rendreCR(); return; }
+    var a = e.target.closest('[data-actions]');
+    if (a) { S.crF.agent = a.getAttribute('data-actions'); S.crF.cat = ''; rendreCR(); $('crTitre').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
 
   // ───────── Import en masse (superviseur et direction) : fichier Excel ou CSV, colonnes reconnues toutes seules ─────────
   var COLS_IMPORT = ['Entreprise', 'Contact', 'Fonction', 'Téléphone', 'E-mail', 'Ville', 'Secteur', 'Agent'];
@@ -1528,7 +2094,7 @@ textarea.field { min-height: 96px; resize: vertical; }
     if (r.dateAuto) avert.push('🕒 ' + nf(r.dateAuto) + ' client(s) en discussion sans date : ils apparaîtront dans « À relancer » dès aujourd\'hui.');
     if (r.statutsInconnus.length) avert.push('⚠️ Statuts pas reconnus (étape non changée) : ' + r.statutsInconnus.map(function (x) { return '« ' + esc(x.valeur) + ' » (' + nf(x.n) + ')'; }).join(', ') + '.');
     if (r.agentsInconnus.length) avert.push('⚠️ Noms pas trouvés dans l\'équipe (agent non changé) : ' + r.agentsInconnus.map(function (x) { return '« ' + esc(x.valeur) + ' » (' + nf(x.n) + ')'; }).join(', ') + '.');
-    if (r.sansAgent) avert.push('👤 ' + nf(r.sansAgent) + ' client(s) en cours n\'auront pas d\'agent : ils ne seront dans la liste de personne. Ajoute une colonne Agent, ou attribue-les ensuite (onglet Clients › ☑ Sélectionner).');
+    if (r.sansAgent) avert.push('📦 ' + nf(r.sansAgent) + ' client(s) en cours n\'ont pas d\'agent : ils iront dans la réserve. Ajoute une colonne Agent, ou attribue-les ensuite (📦 Listes, ou onglet Clients › ☑ Sélectionner).');
     if (r.datesIllisibles) avert.push('⚠️ ' + nf(r.datesIllisibles) + ' date(s) illisible(s) : date non changée.');
     if (r.doublesLignes) avert.push('ℹ️ ' + nf(r.doublesLignes) + ' ligne(s) en plus pour un même client : la dernière ligne l\'emporte.');
     if (r.introuvables) avert.push('🔎 Pas trouvés dans la base : ' + esc(r.exIntrouvables.join(' ; ')) + (r.introuvables > r.exIntrouvables.length ? '…' : ''));
@@ -1846,15 +2412,30 @@ textarea.field { min-height: 96px; resize: vertical; }
         (fini ? '<span class="tag ok">✅ Liste terminée</span>' : '<span class="tag todo">🆕 ' + nf(a.restant) + ' à appeler</span>') + '</div>' +
         '<div class="bar' + (fini ? '' : ' mid') + '"><span style="width:' + pct + '%"></span></div>' +
         '<div class="l-meta">' + (a.derniere ? 'Dernière liste : ' + esc(a.derniere.date) + ' · ' + nf(a.derniere.n) + ' clients' : 'Pas encore de liste') + ' · En suivi : ' + nf(a.suivi) + '</div>' +
-        '<div class="m-acts"><button data-donner="' + esc(a.nom) + '" class="' + (fini ? 'prim' : '') + '"' + (dispo ? '' : ' disabled') + '>' + (fini ? 'Donner sa nouvelle liste' : 'Donner quand même') + '</button></div></div>';
+        '<div class="m-acts"><button data-donner="' + esc(a.nom) + '" class="' + (fini ? 'prim' : '') + '"' + (dispo ? '' : ' disabled') + '>' + (fini ? 'Donner sa nouvelle liste' : 'Donner quand même') + '</button>' +
+        (a.restant || a.suivi ? '<button data-reprendre="' + esc(a.nom) + '">↩️ Reprendre sa liste</button>' : '') + '</div>' +
+        '<div class="rep-ch hidden" data-repbox="' + esc(a.nom) + '"><b>Remettre dans la réserve, pour la redonner plus tard :</b>' +
+        (a.restant ? '<button data-rep="' + esc(a.nom) + '" data-mode="nouveaux">Ses ' + nf(a.restant) + ' client(s) pas encore appelé(s)</button>' : '') +
+        (a.suivi ? '<button data-rep="' + esc(a.nom) + '" data-mode="tous">Tous ses clients en cours (' + nf(a.restant + a.suivi) + '), sauf ceux qui ont un RDV à venir</button>' : '') +
+        '<button data-rep-annuler>Annuler</button></div></div>';
     }).join('') : '<div class="empty">Aucun agent actif. Ajoute-les avec « 👥 Équipe & objectifs ».</div>') + '</div>' +
-      '<p class="aide">Un agent désactivé rend automatiquement à la réserve les clients qu\'il n\'avait pas encore appelés.</p>';
+      '<p class="aide">« ↩️ Reprendre sa liste » remet ses clients dans la réserve, pour les redonner plus tard (à lui ou à un autre). Un agent désactivé rend automatiquement les clients qu\'il n\'avait pas encore appelés.</p>';
     $('lSheet').innerHTML = h;
     $('lClose').onclick = fermerFiche;
     $('lTaille').oninput = function () { S.lTaille = this.value; };
     $('lVille').onchange = function () { S.lVille = this.value; rendreListes(null); };
     $('lTous').onclick = function () { distribuerUI(finis.map(function (a) { return a.nom; }), false, this); };
     $('lSheet').onclick = function (ev) {
+      var rp = ev.target.closest('[data-reprendre]'), rc = ev.target.closest('[data-rep]'), ra = ev.target.closest('[data-rep-annuler]');
+      if (rp) { var bx = $('lSheet').querySelector('[data-repbox="' + rp.getAttribute('data-reprendre').replace(/"/g, '') + '"]'); bx.classList.remove('hidden'); return; }
+      if (ra) { ra.closest('.rep-ch').classList.add('hidden'); return; }
+      if (rc) {
+        rc.disabled = true; rc.textContent = 'En cours…';
+        api('reprendreListe', S.token, rc.getAttribute('data-rep'), rc.getAttribute('data-mode')).then(function (r) {
+          S.lEtat = r; rendreListes({ html: esc(r.message) }); charger(); if (!$('v-equipe').classList.contains('hidden')) chargerTableau();
+        }).catch(function (e) { rc.disabled = false; erreur(e); });
+        return;
+      }
       var b = ev.target.closest('[data-donner]'); if (!b) return;
       var a = e.agents.filter(function (x) { return x.nom === b.getAttribute('data-donner'); })[0];
       if (a.restant && !b.classList.contains('arm')) {
