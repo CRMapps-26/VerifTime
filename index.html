@@ -290,6 +290,32 @@ textarea.field { min-height: 96px; resize: vertical; }
 .pl-qui { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--muted); font-size: 14px; }
 .pl-qui select { max-width: 320px; }
 .pl-qui span { white-space: nowrap; }
+.pl-gauche { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pl-vue { margin: 0; min-width: 190px; }
+/* Vue mois */
+.mois { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.mois-t, .mois-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.mois-t div { padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; background: var(--bg); }
+.mj { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; min-height: 64px; border: 0; border-radius: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 4px; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
+.mj:nth-child(7n+1) { border-left: 0; }
+.mj.hors { background: #f6f8f8; cursor: default; }
+.mj.auj { box-shadow: inset 0 0 0 2px var(--brand); }
+.mj .num { font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.mj.auj .num span:first-child { background: var(--brand); color: #fff; border-radius: 999px; padding: 0 6px; }
+.mj .lib { color: var(--ok); font-size: 10.5px; font-weight: 800; border: 1.5px dashed var(--ok); border-radius: 9px; padding: 0 5px; line-height: 15px; white-space: nowrap; }
+.mj .lib i { font-style: normal; display: none; }
+.mj .pts { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.mj .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.mj .pt.att { background: #8a6fd6; } .mj .pt.acc { background: var(--warn); } .mj .pt.tache { background: #e2620f; } .mj .pt.ok { background: var(--ok); } .mj .pt.retard { background: var(--bad); }
+.mj .li { display: none; font-size: 11.5px; line-height: 1.3; margin-top: 3px; padding: 2px 4px; border-radius: 5px; background: var(--brand-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj .li.att { background: #f1ecff; } .mj .li.acc { background: #fff6e0; } .mj .li.tache { background: #fff1e6; } .mj .li.ok { background: #eaf6ef; } .mj .li.retard { background: var(--bad-soft); }
+.mj .plus { display: none; font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+@media (min-width: 900px) {
+  .mj { min-height: 118px; padding: 6px; }
+  .mj .pts { display: none; }
+  .mj .li, .mj .plus { display: block; }
+  .mj .lib i { display: inline; }
+}
 .pl-nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: center; }
 .pl-nav > button { border: 0; background: var(--bg); border-radius: 10px; height: 44px; font-size: 24px; font-weight: 800; color: var(--ink); }
 .pl-nav b { display: block; font-size: 15.5px; }
@@ -640,8 +666,9 @@ button.pl-libre { cursor: pointer; }
         <div class="head-btns"><button class="btn-sec hidden" id="plRdv">＋ Placer un RDV</button><button class="btn-sec" id="plTache">＋ Tâche</button><button class="btn-sec" id="plDispo">⚙️ Mes disponibilités</button></div>
       </div>
       <div class="pl-bar">
-        <label class="pl-qui hidden" id="plQuiBox"><span>Planning de</span><select id="plQui" class="field"></select></label>
-        <div class="pl-nav"><button id="plPrec" aria-label="Semaine précédente">‹</button><div><b id="plSem">—</b><button class="link hidden" id="plAuj">Revenir à cette semaine</button></div><button id="plSuiv" aria-label="Semaine suivante">›</button></div>
+        <div class="pl-gauche"><div class="seg two pl-vue" id="plVue"><button data-pv="semaine" class="on">Semaine</button><button data-pv="mois">Mois</button></div>
+        <label class="pl-qui hidden" id="plQuiBox"><span>Planning de</span><select id="plQui" class="field"></select></label></div>
+        <div class="pl-nav"><button id="plPrec" aria-label="Semaine précédente">‹</button><div><b id="plSem">—</b><button class="link hidden" id="plAuj">Revenir à aujourd'hui</button></div><button id="plSuiv" aria-label="Semaine suivante">›</button></div>
       </div>
       <div class="pl-legende"><span class="lg lg-rdv">RDV</span><span class="lg lg-att">À accepter</span><span class="lg lg-acc">RDV passé à compléter</span><span class="lg lg-tch">Tâche</span><span class="lg lg-libre">Créneaux libres</span></div>
       <div id="plRetard"></div>
@@ -1229,19 +1256,38 @@ button.pl-libre { cursor: pointer; }
   }
 
   // ───────── Planning ─────────
-  S.pl = { qui: '', debut: '' }; S.plReq = 0;
+  S.pl = { qui: '', debut: '', vue: 'semaine', mois: '' }; S.plReq = 0;
+  function moisDe(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function joursDuMois(m) { var p = m.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function decalerMois(m, n) { var p = m.split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1); return moisDe(d); }
   function lundiDe(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
   function decaler(isoJ, n) { var p = isoJ.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n); return iso(d); }
   function chargerPlanning() {
     if (!S.data) return;
     if (!S.pl.debut) S.pl.debut = iso(lundiDe(new Date()));
+    if (!S.pl.mois) S.pl.mois = moisDe(new Date());
     if (!S.plData) $('plJours').innerHTML = '<div class="loading"><div class="spin"></div>Chargement du planning…</div>';
-    var id = ++S.plReq;
-    api('planning', S.token, S.pl.qui || '', S.pl.debut, 7).then(function (p) { if (id === S.plReq) rendrePlanning(p); }).catch(erreur);
+    var id = ++S.plReq, mois = S.pl.vue === 'mois';
+    api('planning', S.token, S.pl.qui || '', mois ? S.pl.mois + '-01' : S.pl.debut, mois ? joursDuMois(S.pl.mois) : 7)
+      .then(function (p) { if (id === S.plReq) rendrePlanning(p); }).catch(erreur);
   }
-  $('plPrec').onclick = function () { S.pl.debut = decaler(S.pl.debut || iso(lundiDe(new Date())), -7); S.plData = null; chargerPlanning(); };
-  $('plSuiv').onclick = function () { S.pl.debut = decaler(S.pl.debut || iso(lundiDe(new Date())), 7); S.plData = null; chargerPlanning(); };
-  $('plAuj').onclick = function () { S.pl.debut = iso(lundiDe(new Date())); S.plData = null; chargerPlanning(); };
+  function avancer(n) {
+    if (S.pl.vue === 'mois') S.pl.mois = decalerMois(S.pl.mois || moisDe(new Date()), n);
+    else S.pl.debut = decaler(S.pl.debut || iso(lundiDe(new Date())), 7 * n);
+    S.plData = null; chargerPlanning();
+  }
+  $('plPrec').onclick = function () { avancer(-1); };
+  $('plSuiv').onclick = function () { avancer(1); };
+  $('plAuj').onclick = function () { S.pl.debut = iso(lundiDe(new Date())); S.pl.mois = moisDe(new Date()); S.plData = null; chargerPlanning(); };
+  $('plVue').onclick = function (e) {
+    var b = e.target.closest('[data-pv]'); if (!b || b.getAttribute('data-pv') === S.pl.vue) return;
+    S.pl.vue = b.getAttribute('data-pv');
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    // on garde la période affichée : la semaine passe au mois qui la contient, le mois à sa 1re semaine (ou celle d'aujourd'hui)
+    if (S.pl.vue === 'mois') S.pl.mois = (S.pl.debut || iso(new Date())).slice(0, 7);
+    else S.pl.debut = S.pl.mois === moisDe(new Date()) ? iso(lundiDe(new Date())) : iso(lundiDe(new Date(+S.pl.mois.slice(0, 4), +S.pl.mois.slice(5) - 1, 1)));
+    S.plData = null; chargerPlanning();
+  };
   $('plQui').onchange = function () { S.pl.qui = this.value; S.plData = null; chargerPlanning(); };
   $('plDispo').onclick = function () { ouvrirDispo(S.plData && S.plData.qui !== '*' ? S.plData.qui : S.data.nom); };
   $('plTache').onclick = function () { ouvrirNouvelleTache({ pour: S.plData && S.plData.qui !== '*' ? S.plData.qui : S.data.nom }); };
@@ -1262,20 +1308,60 @@ button.pl-libre { cursor: pointer; }
     $('plRdv').classList.toggle('hidden', !dir || equipe);
     $('plRdv').textContent = '＋ Placer un RDV' + (moi ? '' : ' pour ' + p.qui);
     $('plTache').textContent = '＋ Tâche' + (dir && !moi && !equipe ? ' pour ' + p.qui : '');
-    $('plSem').textContent = 'Du ' + p.jours[0].long + ' au ' + p.jours[p.jours.length - 1].long;
-    $('plAuj').classList.toggle('hidden', p.debut === iso(lundiDe(new Date())));
+    var mois = S.pl.vue === 'mois';
+    $('plSem').textContent = mois ? ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][+p.debut.slice(5, 7) - 1] + ' ' + p.debut.slice(0, 4)
+      : 'Du ' + p.jours[0].long + ' au ' + p.jours[p.jours.length - 1].long;
+    $('plAuj').classList.toggle('hidden', mois ? p.debut.slice(0, 7) === moisDe(new Date()) : p.debut === iso(lundiDe(new Date())));
+    $('plPrec').setAttribute('aria-label', mois ? 'Mois précédent' : 'Semaine précédente'); $('plSuiv').setAttribute('aria-label', mois ? 'Mois suivant' : 'Semaine suivante');
     // En retard (avant cette semaine)
     S.plTaches = {}; S.plRdv = {};
     $('plRetard').innerHTML = p.enRetard.length ? '<div class="pl-retard"><b>⏰ ' + p.enRetard.length + ' tâche(s) en retard</b>' + p.enRetard.map(function (t) {
       S.plTaches[t.id] = t; return '<button class="pl-it tache retard" data-pt="' + esc(t.id) + '"><div class="h">Pour le ' + esc(t.echeance) + (equipe ? ' · ' + esc(t.pour) : '') + '</div><div class="t">' + esc(t.titre) + '</div></button>';
     }).join('') + '</div>' : '';
+    if (mois) { $('plJours').style.setProperty('--nbj', 1); $('plJours').innerHTML = rendreMois(p); return; }
     // Le week-end n'apparaît que s'il y a quelque chose (ou des créneaux)
     var jours = p.jours.filter(function (j, i) { return i < 5 || j.rdv.length || j.taches.length || (j.libres && j.libres.length); });
     $('plJours').style.setProperty('--nbj', jours.length);
-    var L = S.data.listes;
-    $('plJours').innerHTML = jours.map(function (j) {
-      var items = j.rdv.map(function (r) { return { h: r.heure, r: r }; }).concat(j.taches.map(function (t) { return { h: t.heure, t: t }; }))
-        .sort(function (a, b) { return a.h.localeCompare(b.h); });
+    $('plJours').innerHTML = jours.map(function (j) { return rendreJourPl(j, p); }).join('');
+  }
+  /** Un élément du planning (RDV ou tâche) : son style et ce qu'on en montre. */
+  function infoPl(x, p) {
+    var L = S.data.listes, equipe = p.qui === '*';
+    if (x.r) {
+      var r = x.r, aComp = r.passe && r.etape === L.etapeRdv;
+      return { cls: r.enAttente ? 'att' : aComp ? 'acc' : r.passe ? 'passe' : '', court: r.heure + ' ' + r.entreprise };
+    }
+    var c = classeStatut(x.t);
+    return { cls: 'tache' + (c === 'ok' ? ' ok' : c === 'retard' ? ' retard' : ''), court: '✅ ' + x.t.titre };
+  }
+  function itemsDu(j) {
+    return j.rdv.map(function (r) { return { h: r.heure, r: r }; }).concat(j.taches.map(function (t) { return { h: t.heure, t: t }; }))
+      .sort(function (a, b) { return a.h.localeCompare(b.h); });
+  }
+  /** Vue mois : un calendrier ; toucher un jour ouvre son détail. */
+  function rendreMois(p) {
+    var parDate = {}; p.jours.forEach(function (j) { parDate[j.date] = j; });
+    var d0 = p.jours[0].date.split('-'), premier = new Date(+d0[0], +d0[1] - 1, 1), decal = (premier.getDay() + 6) % 7;
+    var cases = [], i;
+    for (i = 0; i < decal; i++) cases.push(null);
+    p.jours.forEach(function (j) { cases.push(j); });
+    while (cases.length % 7) cases.push(null);
+    var h = '<div class="mois"><div class="mois-t"><div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div></div><div class="mois-g">';
+    h += cases.map(function (j) {
+      if (!j) return '<div class="mj hors"></div>';
+      var it = itemsDu(j), inf = it.map(function (x) { return infoPl(x, p); });
+      return '<button class="mj' + (j.aujourdhui ? ' auj' : '') + '" data-mj="' + j.date + '"><div class="num"><span>' + (+j.date.slice(8)) + '</span>' +
+        (j.libres && j.libres.length ? '<span class="lib" title="Créneaux libres">' + j.libres.length + '<i> libre' + (j.libres.length > 1 ? 's' : '') + '</i></span>' : '') + '</div>' +
+        '<div class="pts">' + inf.map(function (x) { return '<span class="pt ' + x.cls.replace('tache ', 'tache ').split(' ').pop() + (x.cls.indexOf('tache') === 0 && x.cls === 'tache' ? '' : '') + '"></span>'; }).join('') + '</div>' +
+        inf.slice(0, 3).map(function (x) { return '<div class="li ' + x.cls + '">' + esc(x.court) + '</div>'; }).join('') +
+        (inf.length > 3 ? '<div class="plus">+ ' + (inf.length - 3) + ' autre' + (inf.length > 4 ? 's' : '') + '</div>' : '') + '</button>';
+    }).join('');
+    return h + '</div></div>';
+  }
+  function rendreJourPl(j, p) {
+    var L = S.data.listes, dir = p.role !== 'Agent', equipe = p.qui === '*';
+    {
+      var items = itemsDu(j);
       var h = '<div class="pl-jour' + (j.aujourdhui ? ' auj' : '') + '"><div class="pl-jh"><b>' + esc(j.long) + '</b>' + (j.aujourdhui ? '<span class="tag">Aujourd\'hui</span>' : '') + '</div>';
       h += items.length ? items.map(function (x) {
         if (x.r) {
@@ -1292,14 +1378,21 @@ button.pl-libre { cursor: pointer; }
       if (j.libres && j.libres.length) h += dir ? '<button class="pl-libre" data-placer="' + j.date + '">＋ ' + j.libres.length + ' créneau' + (j.libres.length > 1 ? 'x' : '') + ' libre' + (j.libres.length > 1 ? 's' : '') + ' : placer un RDV</button>'
         : '<div class="pl-libre">' + j.libres.length + ' créneau' + (j.libres.length > 1 ? 'x' : '') + ' libre' + (j.libres.length > 1 ? 's' : '') + '</div>';
       return h + '</div>';
-    }).join('');
+    }
   }
-  $('v-planning').addEventListener('click', function (e) {
-    var r = e.target.closest('[data-pr]'), t = e.target.closest('[data-pt]'), pl = e.target.closest('[data-placer]');
+  function clicPlanning(e) {
+    var r = e.target.closest('[data-pr]'), t = e.target.closest('[data-pt]'), pl = e.target.closest('[data-placer]'), mj = e.target.closest('[data-mj]');
+    if (mj) {
+      var j = S.plData.jours.filter(function (x) { return x.date === mj.getAttribute('data-mj'); })[0];
+      var el = feuille(enTete('📅 ' + esc(j.long.charAt(0).toUpperCase() + j.long.slice(1))) + '<div class="pl-jours" style="--nbj:1;margin-top:8px">' + rendreJourPl(j, S.plData).replace(/<div class="pl-jh">[\s\S]*?<\/div>/, '') + '</div>');
+      el.addEventListener('click', clicPlanning);
+      return;
+    }
     if (r) ouvrirRdv(S.plRdv[r.getAttribute('data-pr')]);
     else if (t) ouvrirTache(S.plTaches[t.getAttribute('data-pt')]);
     else if (pl) ouvrirPlacer({ nom: S.plData.qui, date: pl.getAttribute('data-placer') });
-  });
+  }
+  $('v-planning').addEventListener('click', clicPlanning);
   function feuille(html, large) {
     var bg = $('sheet'); bg.innerHTML = '<div class="sheet' + (large ? ' wide' : '') + '">' + html + '</div>'; bg.classList.remove('hidden');
     var f = bg.querySelector('[data-fermer]'); if (f) f.onclick = fermerFiche;
