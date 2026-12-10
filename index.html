@@ -385,6 +385,47 @@ button.pl-libre { cursor: pointer; }
 .cr-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .cr-top select { max-width: 260px; }
 .cr-groupes { display: grid; gap: 10px; }
+/* Suivi des relances */
+.stat.good b { color: var(--ok); } .stat.mid b { color: #c27a06; } .stat.bad b { color: var(--bad); }
+.sv-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+@media (min-width: 900px) { .sv-grid { grid-template-columns: 1fr 1fr; } }
+.sv-t { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+.sv-row { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; font-size: 14px; margin-top: 8px; }
+.sv-row .l { font-weight: 800; }
+.sv-row .v { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sv-row .v small { color: var(--bad); font-weight: 700; }
+.sv-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #e8eef1; }
+.sv-bar .ok { background: var(--ok); } .sv-bar .ko { background: var(--bad); }
+.sv-leg { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 10px; flex-wrap: wrap; }
+.sv-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.sv-alerte { background: #fdecea; color: #8f2318; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 700; margin: 12px 0 0; }
+.sv-rel { font-size: 13.5px; margin-top: 10px; color: var(--ink); line-height: 1.6; }
+.sv-tab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sv-tab th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 800; padding: 0 6px 6px; }
+.sv-tab td { padding: 8px 6px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.sv-tab td.nm { font-weight: 800; }
+.sv-tab .ko { color: var(--bad); font-weight: 800; } .sv-tab .okk { color: var(--ok); font-weight: 800; } .sv-tab .moy { color: #c27a06; font-weight: 800; }
+.sv-tab .link { padding: 0; font-size: 13px; white-space: nowrap; }
+.sv-tab .det { font-weight: 600; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 600px) { .sv-tab { font-size: 13.5px; } .sv-tab .det { display: block; font-size: 11.5px; } .sv-tab th, .sv-tab td { padding-left: 4px; padding-right: 4px; } }
+.sv-retard { color: var(--bad); font-weight: 800; font-size: 13px; margin-top: 3px; }
+.sv-plus { width: 100%; margin-top: 10px; }
+.dup-box { background: #fdf1da; border: 1px solid #f1d39b; border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 14px; display: grid; gap: 8px; }
+.dup-box .res, .dup-liste .res { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; }
+.dup-box .res > div:first-child, .dup-liste .res > div:first-child { flex: 1 1 60%; }
+.dup-ok { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.dup-liste { display: grid; gap: 8px; margin-top: 10px; }
+.cr-nb { color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 1px 8px; font-weight: 800; }
+.cr-evo { margin-top: 8px; border-left: 3px solid var(--brand-soft); padding-left: 10px; }
+.cr-evo > summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--brand); list-style: none; }
+.cr-evo > summary::-webkit-details-marker { display: none; }
+.cr-evo ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.cr-evo li { position: relative; padding-left: 16px; font-size: 13.5px; }
+.cr-evo li::before { content: ''; position: absolute; left: 0; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.cr-evo li .h { font-size: 12px; }
+.cr-dup { margin-top: 8px; background: #fdf1da; border-radius: 10px; padding: 8px 10px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.cr-dup .btn-sec { margin: 0; padding: 6px 10px; font-size: 13px; }
+.cr-fiche { display: inline-block; margin-top: 6px; font-size: 13px; }
 .cr-groupe { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .cr-groupe > summary { list-style: none; cursor: pointer; padding: 12px 14px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
 .cr-groupe > summary::-webkit-details-marker { display: none; }
@@ -582,6 +623,7 @@ button.pl-libre { cursor: pointer; }
         <div id="picked" class="picked hidden"></div>
         <div id="newBox" class="hidden">
           <label class="lbl" for="nEnt">Entreprise *</label><input id="nEnt" class="field" autocomplete="off">
+          <div id="dupBox" class="dup-box hidden"></div>
           <label class="lbl" for="nCon">Contact</label><input id="nCon" class="field" autocomplete="off">
           <div class="row2">
             <div><label class="lbl" for="nTel">Téléphone</label><input id="nTel" class="field" type="tel" inputmode="tel"></div>
@@ -1095,6 +1137,7 @@ button.pl-libre { cursor: pointer; }
     $('q').value = ''; $('qRes').innerHTML = ''; $('cr').value = ''; $('dNext').value = ''; $('hNext').value = ''; $('aNext').value = '';
     $('refusClair').checked = false; $('confClient').checked = false; S.slotNom = null; S.slotManuel = false; majCr();
     ['nEnt', 'nCon', 'nTel', 'nMail'].forEach(function (i) { $(i).value = ''; });
+    $('dupBox').classList.add('hidden'); $('dupBox').innerHTML = '';
     $('pickBox').classList.remove('hidden'); $('picked').classList.add('hidden'); $('newBox').classList.add('hidden');
     majChips();
   }
@@ -1197,7 +1240,68 @@ button.pl-libre { cursor: pointer; }
     $('btnChange').onclick = function () { S.form.clientId = null; $('picked').classList.add('hidden'); $('pickBox').classList.remove('hidden'); $('q').focus(); };
     majChips();
   }
-  $('btnNew').onclick = function () { S.form.nouveau = true; S.form.clientId = null; $('pickBox').classList.add('hidden'); $('newBox').classList.remove('hidden'); $('nEnt').value = $('q').value; $('nEnt').focus(); };
+  $('btnNew').onclick = function () { S.form.nouveau = true; S.form.clientId = null; $('pickBox').classList.add('hidden'); $('newBox').classList.remove('hidden'); $('nEnt').value = $('q').value; $('nEnt').focus(); verifierDoublon(); };
+
+  // ───────── Doublons : un client = une seule fiche, avec tout son historique ─────────
+  function cleEnt(e) {
+    return String(e || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\b(sarl|sarlu|sas|sasu|sa|eurl|ltd|plc|ets|ste|societe|etablissements?)\b/g, ' ').replace(/\s+/g, '');
+  }
+  function cleTel(t) { return String(t || '').replace(/\D/g, '').slice(-9); }
+  function carteDoublon(c, libelle, attr) {
+    return '<button type="button" class="res" ' + attr + '="' + esc(c.id) + '"><div><div class="t">' + esc(c.entreprise) + ' ' + tagTemp(c.temp) + '</div>' +
+      '<div class="m">' + esc([c.contact, c.tel, c.etape, c.agent || '📦 Réserve', c.nb ? 'contacté ' + c.nb + ' fois' : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<span class="dup-ok">' + libelle + '</span></button>';
+  }
+  /** Pendant qu'on crée un client : s'il ressemble à un client déjà dans l'appli, on le montre. */
+  function verifierDoublon() {
+    var nom = $('nEnt').value.trim(), tel = $('nTel').value, e = cleEnt(nom), t = cleTel(tel);
+    clearTimeout(S.tDup);
+    if (e.length < 3 && t.length < 8) { $('dupBox').classList.add('hidden'); return; }
+    var proche = function (c) {
+      var ce = cleEnt(c.entreprise);
+      return (e.length >= 3 && ce === e) || (e.length >= 5 && ce.length >= 5 && (ce.indexOf(e) >= 0 || e.indexOf(ce) >= 0)) || (t.length >= 8 && cleTel(c.tel) === t);
+    };
+    var vus = {}, trouves = [];
+    function ajouter(l) { l.forEach(function (c) { if (!vus[c.id] && proche(c)) { vus[c.id] = 1; trouves.push(c); } }); }
+    ajouter(S.data.clients); montrerDoublons(trouves);
+    S.tDup = setTimeout(function () { // puis dans toute la base
+      var q = [];
+      if (nom.length >= 3) q.push(api('chercherClients', S.token, nom, 'all', 10));
+      if (t.length >= 8) q.push(api('chercherClients', S.token, t, 'all', 5));
+      Promise.all(q).then(function (rs) {
+        if ($('nEnt').value.trim() !== nom || $('nTel').value !== tel) return;
+        rs.forEach(function (r) { memoriser(r.clients); ajouter(r.clients); });
+        montrerDoublons(trouves);
+      }).catch(function () {});
+    }, 600);
+  }
+  function montrerDoublons(l) {
+    var b = $('dupBox');
+    if (!l.length || !S.form.nouveau) { b.classList.add('hidden'); return; }
+    b.innerHTML = '<div><b>⚠️ Ce client est peut-être déjà dans l\'appli.</b> Si c\'est lui, touche sa fiche : l\'échange s\'ajoute à son historique au lieu de créer un doublon.</div>' +
+      l.slice(0, 4).map(function (c) { return carteDoublon(c, 'C\'est lui', 'data-pick'); }).join('');
+    b.classList.remove('hidden');
+  }
+  $('nEnt').addEventListener('input', verifierDoublon);
+  $('nTel').addEventListener('input', verifierDoublon);
+  $('dupBox').onclick = function (e) {
+    var b = e.target.closest('[data-pick]');
+    if (b) { choisir(b.getAttribute('data-pick')); $('dupBox').classList.add('hidden'); toast('👍 L\'échange sera ajouté à la fiche existante.'); }
+  };
+  /** Le serveur a trouvé le même client : on propose d'ajouter l'échange à sa fiche (ou de créer quand même une autre entreprise). */
+  function proposerDoublon(l, p) {
+    memoriser(l);
+    var f = feuille(enTete('Ce client est déjà dans l\'appli') +
+      '<p class="aide" style="margin-top:6px">Même entreprise ou même téléphone. Ajoute cet échange à sa fiche : tout son historique reste au même endroit, et il ne compte qu\'une fois.</p>' +
+      '<div class="dup-liste">' + l.map(function (c) { return carteDoublon(c, '✅ Ajouter à cette fiche', 'data-dup'); }).join('') + '</div>' +
+      '<button class="btn-sec" data-dup-new style="width:100%;margin-top:14px">C\'est une autre entreprise : créer une nouvelle fiche</button>');
+    f.onclick = function (e) {
+      var a = e.target.closest('[data-dup]'), n = e.target.closest('[data-dup-new]');
+      if (a) { var id = a.getAttribute('data-dup'); fermerFiche(); choisir(id); p.clientId = id; p.nouveau = null; envoyerSaisie(p); }
+      else if (n) { fermerFiche(); p.creerQuandMeme = true; envoyerSaisie(p); }
+    };
+  }
   $('btnBack').onclick = function () { S.form.nouveau = false; $('newBox').classList.add('hidden'); $('pickBox').classList.remove('hidden'); };
 
   function ouvrirSaisie(id) {
@@ -1221,11 +1325,15 @@ button.pl-libre { cursor: pointer; }
       pourQui: fermant ? '' : $('pourQui').value, refusClair: $('refusClair').checked, confirmerClient: estRdv && $('confClient').checked,
       nouveau: f.nouveau ? { entreprise: $('nEnt').value.trim(), contact: $('nCon').value.trim(), tel: $('nTel').value.trim(), email: $('nMail').value.trim() } : null
     };
+    envoyerSaisie(p);
+  };
+  function envoyerSaisie(p) {
     var b = $('btnSave'); b.disabled = true; b.textContent = 'Enregistrement…';
     api('enregistrer', S.token, p).then(function (d) {
+      if (d && d.doublon) return proposerDoublon(d.doublon, p);
       appliquer(d); reinitialiser(); toast(d.message || 'Enregistré'); aller('jour');
     }).catch(erreur).then(function () { b.disabled = false; b.textContent = 'Enregistrer'; });
-  };
+  }
 
   // ───────── Créneaux libres (comme Calendly) ─────────
   /** Affiche les créneaux libres de « nom » dans « box » ; choix(date, heure) quand on touche une heure. */
@@ -1812,7 +1920,7 @@ button.pl-libre { cursor: pointer; }
       return '<div class="agent"><div class="agent-head"><span class="rank">' + (i + 1) + '</span><span class="nm">' + esc(a.nom) + '</span><span class="score ' + cls + '">' + a.score + '%</span></div>' +
         a.indicateurs.map(function (x) {
           return '<div class="trow"><span>' + esc(x.label) + '</span><div class="bar ' + niveau(x.fait, x.cible) + '" style="margin:0"><span style="width:' + largeur(x.fait, x.cible) + '%"></span></div><span class="v">' + x.fait + (x.cible ? '/' + x.cible : '') + '</span></div>';
-        }).join('') + (a.retards ? '<div class="alerts">⏰ ' + a.retards + ' relance(s) en retard</div>' : '') +
+        }).join('') + alerteSuivi(a) +
         (a.rdvNonCompletes ? '<div class="alerts">🗓️ ' + a.rdvNonCompletes + ' RDV passé(s) pas encore complété(s)</div>' : '') +
         '<button class="link" data-actions="' + esc(a.nom) + '">Voir ses actions et comptes rendus ›</button>' +
         '<div class="liste' + (a.aAppeler ? '' : ' fini') + '">' + (a.aAppeler ? '🆕 ' + a.aAppeler + ' client(s) à appeler dans sa liste' : '✅ Liste terminée : à recharger (📦 Listes)') + '</div></div>';
@@ -1835,9 +1943,11 @@ button.pl-libre { cursor: pointer; }
       }).join('') + '</div>';
     }
 
+    var hSuivi = rendreSuivi(b.suivi);
     var hFeed = '<h2 id="crTitre">Actions et comptes rendus <span class="count">' + (b.nbActions || b.comptesRendus.length) + '</span></h2><div id="crBox"></div>';
-    h += '<div class="dash-grid"><div>' + hEquipe + hFunnel + '</div><div>' + hTemp + hHot + '</div></div>' + hAgents + hFeed;
+    h += '<div class="dash-grid"><div>' + hEquipe + hFunnel + '</div><div>' + hTemp + hHot + '</div></div>' + hSuivi + hAgents + hFeed;
     $('dash').innerHTML = h;
+    if (b.suivi) rendreSuspens();
     rendreCR();
   }
   /** Comptes rendus classés par résultat (RDV, intéressés, à rappeler…), filtrables par agent ; aperçu court et « Voir plus ». */
@@ -1846,26 +1956,130 @@ button.pl-libre { cursor: pointer; }
     var catDe = function (r) { var c = cats.filter(function (x) { return x.res.indexOf(r) >= 0; })[0]; return c ? c.cle : 'autres'; };
     var agents = {}; b.comptesRendus.forEach(function (c) { agents[c.agent] = 1; }); b.agents.forEach(function (a) { agents[a.nom] = 1; });
     var liste = b.comptesRendus.filter(function (c) { return !F.agent || c.agent === F.agent; });
-    var n = {}; liste.forEach(function (c) { var k = catDe(c.resultat); n[k] = (n[k] || 0) + 1; });
+    // Un client = une carte : ses échanges de la période sont regroupés, son statut est celui du dernier échange
+    var parCli = {}, clients = [];
+    liste.forEach(function (x) {
+      var k = cleEnt(x.entreprise) || x.id;
+      if (!parCli[k]) { parCli[k] = { items: [], ids: [] }; clients.push(parCli[k]); }
+      parCli[k].items.push(x); if (x.id && parCli[k].ids.indexOf(x.id) < 0) parCli[k].ids.push(x.id);
+    });
+    clients.forEach(function (g) { g.der = g.items[0]; g.cat = catDe(g.der.resultat); });
+    var n = {}; clients.forEach(function (g) { n[g.cat] = (n[g.cat] || 0) + 1; });
+    var pl = function (k, mot) { return k + ' ' + mot + (k > 1 ? 's' : ''); };
     var h = '<div class="cr-top"><select id="crAgent" class="field"><option value="">👥 Toute l\'équipe</option>' + Object.keys(agents).filter(Boolean).sort().map(function (a) {
         return '<option' + (a === F.agent ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
-      '<span class="sub">' + liste.length + ' action' + (liste.length > 1 ? 's' : '') + (b.nbActions > b.comptesRendus.length ? ' (les ' + b.comptesRendus.length + ' plus récentes)' : '') + '</span></div>' +
-      '<div class="cr-filtres"><button class="chip' + (!F.cat ? ' on' : '') + '" data-crc="">Tout (' + liste.length + ')</button>' +
-      cats.filter(function (c) { return n[c.cle]; }).map(function (c) { return '<button class="chip' + (F.cat === c.cle ? ' on' : '') + '" data-crc="' + c.cle + '">' + esc(c.label) + ' (' + n[c.cle] + ')</button>'; }).join('') + '</div>';
+      '<span class="sub">' + pl(clients.length, 'client') + ' · ' + pl(liste.length, 'échange') + (b.nbActions > b.comptesRendus.length ? ' (les ' + b.comptesRendus.length + ' plus récents)' : '') + '</span></div>' +
+      '<div class="cr-filtres"><button class="chip' + (!F.cat ? ' on' : '') + '" data-crc="">Tout (' + clients.length + ')</button>' +
+      cats.filter(function (c) { return n[c.cle]; }).map(function (c) { return '<button class="chip' + (F.cat === c.cle ? ' on' : '') + '" data-crc="' + c.cle + '">' + esc(c.label) + ' (' + n[c.cle] + ')</button>'; }).join('') + '</div>' +
+      (clients.length < liste.length ? '<p class="aide" style="margin:0 0 8px">Chaque client n\'apparaît qu\'une fois, avec son dernier statut. Touche « Voir l\'évolution » pour suivre tous ses échanges.</p>' : '');
     var groupes = cats.filter(function (c) { return n[c.cle] && (!F.cat || F.cat === c.cle); });
     h += groupes.length ? '<div class="cr-groupes">' + groupes.map(function (c, i) {
-      var items = liste.filter(function (x) { return catDe(x.resultat) === c.cle; });
+      var items = clients.filter(function (g) { return g.cat === c.cle; });
       return '<details class="cr-groupe"' + (i === 0 || F.cat || groupes.length <= 2 ? ' open' : '') + '><summary>' + esc(c.label) + ' <span class="count">' + items.length + '</span></summary>' +
-        items.map(function (x) {
-          return '<div class="cr"><div class="h">' + esc(x.quand) + ' · ' + esc(x.agent) + ' · ' + esc(x.canal) + '</div><b>' + esc(x.entreprise) + '</b> · ' + esc(x.resultat) + ' ' + tagTemp(x.temp) +
-            (x.cr ? texteLong(x.cr) : '') + (x.action && x.le ? '<div class="suite">➡️ ' + esc(x.action) + ' — ' + esc(x.le) + '</div>' : '') + '</div>';
-        }).join('') + '</details>';
+        items.map(carteClientCR).join('') + '</details>';
     }).join('') + '</div>' : '<div class="empty">Aucune action' + (F.agent ? ' de ' + esc(F.agent) : '') + ' sur la période.</div>';
     $('crBox').innerHTML = h;
     $('crAgent').onchange = function () { F.agent = this.value; F.cat = ''; rendreCR(); };
   }
+  // ───────── Suivi des relances : où le suivi s'arrête, dossiers en suspens, relances faites à temps ─────────
+  function suiviDe(nom) { var sv = S.dashData && S.dashData.suivi; return sv ? sv.agents.filter(function (o) { return o.nom === nom; })[0] : null; }
+  function alerteSuivi(a) {
+    var o = suiviDe(a.nom);
+    if (!o) return a.retards ? '<div class="alerts">⏰ ' + a.retards + ' relance(s) en retard</div>' : '';
+    return (o.suspens ? '<div class="alerts">⏸️ ' + o.suspens + ' dossier' + (o.suspens > 1 ? 's' : '') + ' en suspens' + (o.suspens12 ? ' (dont ' + o.suspens12 + ' après 1–2 échanges)' : '') + '</div>' : '') +
+      (o.taux !== null ? '<div class="alerts" style="color:' + (o.taux >= 90 ? 'var(--ok)' : o.taux >= 60 ? '#c27a06' : 'var(--bad)') + '">🔁 Relances faites à temps : ' + o.taux + ' %</div>' : '');
+  }
+  function rendreSuivi(sv) {
+    if (!sv) return '';
+    var pct = sv.enCours ? Math.round(sv.suspens / sv.enCours * 100) : 0, r = sv.relances, prevues = r.aTemps + r.tard + r.oubliees;
+    var niv = function (t, bon, moyen) { return t === null ? '' : t >= bon ? 'good' : t >= moyen ? 'mid' : 'bad'; };
+    var max = Math.max.apply(null, sv.paliers.map(function (p) { return p.n; }).concat([1]));
+    var h = '<h2 id="svTitre">🔁 Suivi des relances</h2><p class="sub" style="margin:-4px 2px 0">Clients déjà contactés et pas encore clos. <b>En suspens</b> : la relance prévue est dépassée depuis plus d\'un jour. ' +
+      'Une relance est <b>faite à temps</b> si elle a lieu au plus tard le lendemain de la date prévue.</p>' +
+      '<div class="stats3"><div class="stat"><b>' + sv.enCours + '</b><span>Dossiers en cours</span></div>' +
+      '<div class="stat ' + niv(100 - pct, 90, 70) + '"><b>' + sv.suspens + '</b><span>En suspens · ' + pct + ' %</span></div>' +
+      '<div class="stat ' + niv(r.taux, 90, 60) + '"><b>' + (r.taux === null ? '—' : r.taux + ' %') + '</b><span>Relances faites à temps ' + esc(r.libelle || '') + '</span></div></div>' +
+      '<div class="sv-grid"><div class="card"><h3 class="sv-t">Où le suivi s\'arrête</h3>' + sv.paliers.map(function (p) {
+        return '<div class="sv-row"><span class="l">' + esc(p.label) + '</span><div class="sv-bar"><span class="ok" style="width:' + ((p.n - p.suspens) / max * 100) + '%"></span><span class="ko" style="width:' + (p.suspens / max * 100) + '%"></span></div>' +
+          '<span class="v">' + p.n + (p.suspens ? ' <small>· ' + p.suspens + ' en suspens</small>' : '') + '</span></div>';
+      }).join('') +
+      '<div class="sv-leg"><span><i style="background:var(--ok)"></i>Relance à jour</span><span><i style="background:var(--bad)"></i>En suspens</span></div>' +
+      (sv.suspens12 ? '<p class="sv-alerte">⚠️ ' + sv.suspens12 + ' dossier' + (sv.suspens12 > 1 ? 's sont' : ' est') + ' à l\'arrêt après 1 ou 2 échanges seulement : c\'est là que l\'entonnoir perd des clients.</p>' : '') +
+      '<div class="sv-rel">Relances prévues ' + esc(r.libelle || 'sur la période') + ' : <b>' + prevues + '</b>' + (prevues ? ' · ✅ ' + r.aTemps + ' à temps · 🐢 ' + r.tard + ' en retard · ❌ ' + r.oubliees + ' pas faite' + (r.oubliees > 1 ? 's' : '') : '') +
+        (r.attente ? ' · ⏳ ' + r.attente + ' encore dans les temps' : '') + '</div></div>' +
+      '<div class="card"><h3 class="sv-t">Par agent</h3>' + (sv.agents.length ? '<table class="sv-tab"><tr><th>Agent</th><th>En cours</th><th>En suspens</th><th>À temps</th><th></th></tr>' + sv.agents.map(function (o) {
+        var cl = o.taux === null ? '' : o.taux >= 90 ? 'okk' : o.taux >= 60 ? 'moy' : 'ko';
+        return '<tr><td class="nm">' + esc(o.nom) + '</td><td>' + o.enCours + '</td><td class="' + (o.suspens ? 'ko' : '') + '">' + o.suspens + (o.suspens12 ? ' <span class="det">dont ' + o.suspens12 + ' après 1–2 éch.</span>' : '') + '</td>' +
+          '<td class="' + cl + '">' + (o.taux === null ? '—' : o.taux + ' %') + (o.prevues ? ' <span class="det">' + o.aTemps + ' sur ' + o.prevues + '</span>' : '') + '</td>' +
+          '<td>' + (o.suspens ? '<button class="link" data-svag="' + esc(o.nom) + '">Dossiers ›</button>' : '') + '</td></tr>';
+      }).join('') + '</table>' : '<div class="empty">Aucun dossier en cours.</div>') + '</div></div>' +
+      '<h2 id="svListeTitre">⏸️ Dossiers en suspens <span class="count">' + sv.suspens + '</span></h2><div id="svBox"></div>';
+    return h;
+  }
+  /** Liste des dossiers en suspens (les plus urgents d'abord), filtrable par agent, nombre d'échanges et potentiel. */
+  function rendreSuspens() {
+    var sv = S.dashData.suivi, F = S.svF = S.svF || { agent: '', court: false, hot: false, tout: false };
+    var lib = S.dashData.libelles || { hot: '🔥 Fort potentiel' };
+    var l = sv.liste.filter(function (x) { return (!F.agent || x.agent === F.agent) && (!F.court || x.nb <= 2) && (!F.hot || x.temp === lib.hot); });
+    var agents = {}; sv.liste.forEach(function (x) { agents[x.agent] = 1; });
+    var h = '<div class="cr-top"><select id="svAgent" class="field"><option value="">👥 Toute l\'équipe</option>' + Object.keys(agents).sort().map(function (a) {
+        return '<option' + (a === F.agent ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+      '<span class="sub">' + l.length + ' dossier' + (l.length > 1 ? 's' : '') + (sv.suspens > sv.liste.length ? ' (parmi les ' + sv.liste.length + ' plus urgents)' : '') + '</span></div>' +
+      '<div class="cr-filtres"><button class="chip' + (F.court ? ' on' : '') + '" data-svf="court">Après 1–2 échanges</button><button class="chip' + (F.hot ? ' on' : '') + '" data-svf="hot">' + esc(lib.hot) + '</button></div>';
+    if (!l.length) h += '<div class="empty">Aucun dossier en suspens' + (F.agent ? ' pour ' + esc(F.agent) : '') + '. 👍</div>';
+    else {
+      var vus = F.tout ? l : l.slice(0, 8);
+      h += '<div class="card feed">' + vus.map(function (x) {
+        return '<div class="cr"><div class="h">' + esc(x.agent) + ' · ' + x.nb + ' échange' + (x.nb > 1 ? 's' : '') + (x.dernier ? ' · dernier le ' + esc(x.dernier) : '') + '</div>' +
+          '<b>' + esc(x.entreprise) + '</b> ' + tagTemp(x.temp) + ' · ' + esc(x.etape) +
+          '<div class="sv-retard">' + (x.prevue ? '⏰ Prévu le ' + esc(x.prevue) + ' : ' + esc(x.action || 'Relancer') + ' · ' + x.retard + ' jour' + (x.retard > 1 ? 's' : '') + ' de retard' : '⏰ Aucune relance prévue') + '</div>' +
+          (x.cr ? texteLong(x.cr) : '') +
+          '<button class="link cr-fiche" data-fiche-cr="' + esc(x.id) + '">📇 Fiche : relancer ou confier</button></div>';
+      }).join('') + '</div>' + (l.length > vus.length ? '<button class="btn-sec sv-plus" data-svtout>Voir les ' + (l.length - vus.length) + ' autres</button>' : '');
+    }
+    $('svBox').innerHTML = h;
+    $('svAgent').onchange = function () { F.agent = this.value; F.tout = false; rendreSuspens(); };
+  }
+
+  function suiteCR(x) { return x.action && x.le ? '<div class="suite">➡️ ' + esc(x.action) + ' — ' + esc(x.le) + '</div>' : ''; }
+  /** Carte d'un client : son dernier échange, puis l'évolution de tous ses échanges de la période (du premier au dernier). */
+  function carteClientCR(g) {
+    var x = g.der, nb = g.items.length;
+    var h = '<div class="cr"><div class="h">' + esc(x.quand) + ' · ' + esc(x.agent) + ' · ' + esc(x.canal) + (nb > 1 ? ' · <span class="cr-nb">' + nb + ' échanges</span>' : '') + '</div>' +
+      '<b>' + esc(x.entreprise) + '</b> · ' + esc(x.resultat) + ' ' + tagTemp(x.temp) + (x.cr ? texteLong(x.cr) : '') + suiteCR(x);
+    if (nb > 1) h += '<details class="cr-evo"><summary>📈 Voir l\'évolution (' + nb + ' échanges)</summary><ol>' +
+      g.items.slice().reverse().map(function (y) {
+        return '<li><div class="h">' + esc(y.quand) + ' · ' + esc(y.agent) + ' · ' + esc(y.canal) + '</div><b>' + esc(y.resultat) + '</b> ' + tagTemp(y.temp) + (y.cr ? texteLong(y.cr) : '') + suiteCR(y) + '</li>';
+      }).join('') + '</ol></details>';
+    var ids = g.ids.slice().sort(function (a, b) { return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); });
+    if (ids.length > 1) h += '<div class="cr-dup"><span>⚠️ Ce client a ' + ids.length + ' fiches (' + esc(ids.join(', ')) + ').</span>' +
+      (S.data.role !== 'Agent' ? '<button class="btn-sec" data-fusion="' + esc(ids.join(',')) + '" data-fnom="' + esc(x.entreprise) + '">🔗 Réunir en une seule fiche</button>' : '') + '</div>';
+    if (x.id) h += '<button class="link cr-fiche" data-fiche-cr="' + esc(x.id) + '">📇 Fiche et historique complet</button>';
+    return h + '</div>';
+  }
+  /** Réunir les fiches d'un même client (doublons) : la plus ancienne est gardée, tout l'historique passe dessus. */
+  function confirmerFusion(ids, nom) {
+    var garde = ids.slice().sort(function (a, b) { return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); })[0];
+    var f = feuille(enTete('🔗 Réunir les fiches de ' + esc(nom)) +
+      '<p style="margin:8px 0">Les ' + ids.length + ' fiches (' + esc(ids.join(', ')) + ') deviennent une seule fiche : <b>' + esc(garde) + '</b>.</p>' +
+      '<ul class="aide" style="margin:0;padding-left:18px"><li>Tout l\'historique et tous les échanges sont gardés, dans l\'ordre.</li>' +
+      '<li>Le statut, la prochaine action et l\'agent viennent du dernier échange.</li><li>Les RDV, relais et tâches suivent sur la fiche gardée.</li></ul>' +
+      '<button class="btn" data-fus-ok>🔗 Réunir les fiches</button>');
+    f.querySelector('[data-fus-ok]').onclick = function () {
+      var bt = this; bt.disabled = true; bt.textContent = 'Fusion en cours…';
+      api('fusionnerClients', S.token, ids).then(function (r) {
+        fermerFiche(); toast(r.message); S.cCache = {}; store.del('cp_clients'); chargerTableau(); charger();
+      }).catch(function (e) { bt.disabled = false; bt.textContent = '🔗 Réunir les fiches'; erreur(e); });
+    };
+  }
   $('dash').addEventListener('click', function (e) {
     var c = e.target.closest('[data-crc]'); if (c) { S.crF.cat = c.getAttribute('data-crc'); rendreCR(); return; }
+    var fu = e.target.closest('[data-fusion]'); if (fu) { confirmerFusion(fu.getAttribute('data-fusion').split(','), fu.getAttribute('data-fnom')); return; }
+    var fi = e.target.closest('[data-fiche-cr]'); if (fi) { ouvrirFiche(fi.getAttribute('data-fiche-cr')); return; }
+    var sf = e.target.closest('[data-svf]'); if (sf) { var k = sf.getAttribute('data-svf'); S.svF[k] = !S.svF[k]; S.svF.tout = false; rendreSuspens(); return; }
+    if (e.target.closest('[data-svtout]')) { S.svF.tout = true; rendreSuspens(); return; }
+    var sa = e.target.closest('[data-svag]');
+    if (sa) { S.svF.agent = sa.getAttribute('data-svag'); S.svF.tout = false; rendreSuspens(); $('svListeTitre').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var a = e.target.closest('[data-actions]');
     if (a) { S.crF.agent = a.getAttribute('data-actions'); S.crF.cat = ''; rendreCR(); $('crTitre').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
