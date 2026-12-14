@@ -385,6 +385,10 @@ button.pl-libre { cursor: pointer; }
 .cr-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .cr-top select { max-width: 260px; }
 .cr-groupes { display: grid; gap: 10px; }
+.cr-nav { display: flex; justify-content: space-between; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 13.5px; }
+.cr-nav .link { padding: 4px 0; font-size: 13.5px; }
+.cr-aller { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--muted); }
+.cr-aller input { font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: #fff; color: var(--ink); }
 /* Suivi des relances */
 .stat.good b { color: var(--ok); } .stat.mid b { color: #c27a06; } .stat.bad b { color: var(--bad); }
 .sv-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
@@ -1339,7 +1343,7 @@ button.pl-libre { cursor: pointer; }
   /** Affiche les créneaux libres de « nom » dans « box » ; choix(date, heure) quand on touche une heure. */
   function piocherCreneau(box, nom, depuis, choix) {
     box.innerHTML = '<div class="loading" style="padding:10px"><div class="spin"></div>Recherche des créneaux libres…</div>';
-    box.onclick = null;
+    box.onclick = null; box.onchange = null;
     api('creneaux', S.token, nom, depuis || iso(new Date()), 14).then(function (r) {
       var jours = r.jours, j0 = jours.filter(function (j) { return j.heures.length; })[0];
       var sel = { date: depuis && jours.some(function (j) { return j.date === depuis && j.heures.length; }) ? depuis : j0 ? j0.date : '', heure: '' };
@@ -1351,11 +1355,22 @@ button.pl-libre { cursor: pointer; }
             var p = x.label.split(' ');
             return '<button type="button" data-cj="' + x.date + '"' + (x.heures.length ? '' : ' disabled') + (x.date === sel.date ? ' class="on"' : '') + '>' + esc(p[0]) + ' ' + esc(p[1]) + '<small>' + (x.heures.length ? x.heures.length + ' libre' + (x.heures.length > 1 ? 's' : '') : 'complet') + '</small></button>';
           }).join('') + '</div>' +
+          navJours() +
           (j && j.heures.length ? '<div class="cr-heures">' + j.heures.map(function (h) { return '<button type="button" data-ch="' + h + '"' + (h === sel.heure ? ' class="on"' : '') + '>' + h + '</button>'; }).join('') + '</div>'
-            : '<div class="cr-info">Aucun créneau libre sur les 14 prochains jours. ' + (S.data.role === 'Agent' ? 'Demande à la personne d\'ajouter des disponibilités.' : '') + '</div>');
+            : '<div class="cr-info">Aucun créneau libre sur ces 2 semaines : touche « 2 semaines suivantes » ou choisis une autre date. ' + (S.data.role === 'Agent' ? 'Sinon, demande à la personne d\'ajouter des disponibilités.' : '') + '</div>');
+        var on = box.querySelector('.cr-jours .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
+      // Aller plus loin que 2 semaines : semaines suivantes, ou n'importe quelle date (RDV en janvier…)
+      function navJours() {
+        var auj = iso(new Date()), premier = jours[0].date, avant = decaler(premier, -14);
+        return '<div class="cr-nav">' + (premier > auj ? '<button type="button" class="link" data-cnav="' + (avant < auj ? auj : avant) + '">‹ Plus tôt</button>' : '<span></span>') +
+          '<label class="cr-aller">📅 Autre date <input type="date" min="' + auj + '" data-caller></label>' +
+          '<button type="button" class="link" data-cnav="' + decaler(jours[jours.length - 1].date, 1) + '">2 semaines suivantes ›</button></div>';
       }
       rendre();
+      box.onchange = function (e) { if (e.target.matches('[data-caller]') && e.target.value) { choix('', ''); piocherCreneau(box, nom, e.target.value, choix); } };
       box.onclick = function (e) {
+        var n = e.target.closest('[data-cnav]'); if (n) { choix('', ''); piocherCreneau(box, nom, n.getAttribute('data-cnav'), choix); return; }
         var d = e.target.closest('[data-cj]'), h = e.target.closest('[data-ch]');
         if (d) { sel.date = d.getAttribute('data-cj'); sel.heure = ''; rendre(); choix('', ''); }
         if (h) { sel.heure = h.getAttribute('data-ch'); rendre(); choix(sel.date, sel.heure); }
